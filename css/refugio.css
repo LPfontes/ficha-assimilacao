@@ -38,7 +38,7 @@
   border-radius: 2px !important;
   border: 1px solid rgba(0, 0, 0, 0.15) !important;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(0, 0, 0, 0.03) !important;
-  height: 230px !important;
+  height: 300px !important;
   width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
@@ -67,7 +67,7 @@
 
 #refugio-image-frame .local-image-placeholder,
 #conflito-image-frame .local-image-placeholder {
-  height: 180px !important;
+  height: 300px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;

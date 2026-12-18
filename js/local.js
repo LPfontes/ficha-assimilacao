@@ -63,7 +63,7 @@ export function renderLocalSheet() {
         <div style="display:flex;flex-direction:column;gap:16px;">
           ${renderProfileCard(l, "local", LOCAL_SHEET_CONFIG)}
           <div class="card-glass" style="padding:16px;">
-            <h3 class="ws-section-title">Referências (Opcionais)</h3>
+            <h3 class="ws-section-title">Referências</h3>
             <div class="ref-panel">
               ${renderRefPanelSingle("Região",    "local-ref-regiao",   l.regiaoId, "regioes")}
               ${renderRefPanelMulti("Infectados Presentes", "local-ref-infectados", l.infectadosAssociados, "characters")}

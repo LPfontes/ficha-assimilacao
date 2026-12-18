@@ -132,54 +132,103 @@ function getScreen() { return document.getElementById("conflito-screen"); }
 
 function _renderCondicionantes(condicionantes) {
   if (!condicionantes || condicionantes.length === 0) {
-    return `<div class="world-list-empty" style="font-size: var(--font-size-md); padding: 12px; color: var(--text-muted);">Nenhum condicionante cadastrado.</div>`;
+    return `<div class="world-list-empty conflito-condicionantes-empty">Nenhum condicionante cadastrado.</div>`;
   }
-  return condicionantes.map((cond, idx) => `
-    <div class="world-list-item" data-cond-idx="${idx}" style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: rgba(0,0,0,0.25); padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.06);">
-      <input type="text" class="cond-texto" value="${esc(cond)}" placeholder="Ex: Ao sofrer dano, ganha +1 Pressão..." style="flex: 1; font-size: var(--font-size-md); background: transparent; border: none; color: #fff; padding: 2px 0; outline: none;">
-      <button class="btn btn-sm btn-danger btn-remove-cond" data-idx="${idx}" style="padding: 1px 6px; font-size: var(--font-size-md); height: 18px; line-height: 1.2;">&times;</button>
+  return condicionantes.map((cond, idx) => {
+    const nome = typeof cond === "object" && cond !== null ? (cond.nome || "") : "";
+    const texto = typeof cond === "object" && cond !== null ? (cond.texto || "") : (cond || "");
+    return `
+    <div class="world-list-item conflito-condicionante-item" data-cond-idx="${idx}">
+      <div class="conflito-condicionante-header">
+        <input type="text" class="cond-nome conflito-condicionante-nome" value="${esc(nome)}" placeholder="Nome do condicionante...">
+        <button type="button" class="btn btn-sm btn-danger btn-remove-cond conflito-condicionante-remove" data-idx="${idx}" title="Remover condicionante">&times;</button>
+      </div>
+      <input type="text" class="cond-texto conflito-condicionante-input" value="${esc(texto)}" placeholder="Ex: Ao sofrer dano, ganha +1 Pressão...">
     </div>
-  `).join("");
+  `;
+  }).join("");
+}
+
+function _renderObjetivoSucessoIcons(valor, maxSucessos, tipo, idx) {
+  const val = Math.max(0, parseInt(valor, 10) || 0);
+  const maxVal = maxSucessos != null ? Math.max(1, parseInt(maxSucessos, 10) || 6) : Math.max(6, val);
+  let html = `<div class="objetivo-sucesso-track" data-tipo="${tipo}" data-idx="${idx}" title="Clique nos ícones para marcar Sucessos (${val}/${maxVal})">`;
+  for (let i = 1; i <= maxVal; i++) {
+    const filled = i <= val;
+    html += `<button type="button" class="objetivo-sucesso-icon-btn ${filled ? 'filled' : ''}" data-tipo="${tipo}" data-idx="${idx}" data-val="${i}" title="${i} Sucesso(s)"><img src="assets/sucesso.webp" alt="S"></button>`;
+  }
+  html += `</div>`;
+  return html;
 }
 
 function _renderObjetivosPrincipais(objetivosPrincipais) {
   if (!objetivosPrincipais || objetivosPrincipais.length === 0) {
     return `<div class="world-list-empty" style="font-size: var(--font-size-md); padding: 12px; color: var(--text-muted);">Nenhum objetivo principal definido.</div>`;
   }
-  return objetivosPrincipais.map((obj, idx) => `
-    <div class="objetivo-principal-item" data-obj-idx="${idx}" style="margin-bottom: 12px; padding: 8px; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.15); border-radius: 4px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-        <label class="ws-label" style="margin-bottom: 0;">Objetivo Principal ${idx + 1}</label>
-        <div class="conflito-qty-controls" style="display:flex; align-items:center; gap:4px;">
-          <button type="button" class="btn-obj-princ-dec" data-idx="${idx}">-</button>
-          <input type="number" value="${obj.valor || 0}" min="0" max="99" class="conflito-dado-input obj-princ-val" readonly style="width: 32px; text-align: center;">
-          <button type="button" class="btn-obj-princ-inc" data-idx="${idx}">+</button>
-          <button type="button" class="btn btn-sm btn-danger btn-remove-obj-princ" data-idx="${idx}" style="margin-left:8px; font-size: var(--font-size-xs); padding:2px 6px;">&times;</button>
+  return objetivosPrincipais.map((obj, idx) => {
+    const maxVal = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+    return `
+    <div class="objetivo-principal-item objetivo-card" data-obj-idx="${idx}">
+      <div class="objetivo-card-header">
+        <input type="text" class="objetivo-title-input obj-princ-titulo" value="${esc(obj.titulo || '')}" placeholder="Objetivo Principal ${idx + 1}">
+        <div class="objetivo-card-controls">
+          ${_renderObjetivoSucessoIcons(obj.valor, maxVal, "princ", idx)}
+          <div class="objetivo-config-wrapper">
+            <button type="button" class="btn-obj-config-toggle" data-idx="${idx}" title="Configurar quantidade de Sucessos">&#9881;</button>
+            <div class="objetivo-config-popover hidden">
+              <span class="objetivo-config-label">Sucessos</span>
+              <div class="objetivo-config-controls">
+                <button type="button" class="btn-obj-princ-max-dec" data-idx="${idx}" title="Diminuir limite">-</button>
+                <span class="objetivo-config-val">${maxVal}</span>
+                <button type="button" class="btn-obj-princ-max-inc" data-idx="${idx}" title="Aumentar limite">+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger btn-remove-obj-princ objetivo-remove-btn" data-idx="${idx}" title="Remover objetivo">&times;</button>
         </div>
       </div>
-      <textarea class="ws-textarea obj-princ-desc" placeholder="Descreva o objetivo principal..." style="min-height: 48px; font-size: var(--font-size-md);">${esc(obj.descricao || '')}</textarea>
+      <div class="objetivo-nota-box">
+        <input type="text" class="objetivo-nota-input obj-princ-nota" value="${esc(obj.nota || '')}" placeholder="+ Condição / escala (ex: +2 Sucessos por Infectado além do primeiro)...">
+      </div>
+      <textarea class="ws-textarea objetivo-desc-textarea obj-princ-desc" placeholder="Resultado / efeito ao concluir o objetivo principal...">${esc(obj.descricao || '')}</textarea>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function _renderObjetivosSecundarios(objetivosSecundarios) {
   if (!objetivosSecundarios || objetivosSecundarios.length === 0) {
     return `<div class="world-list-empty" style="font-size: var(--font-size-md); padding: 12px; color: var(--text-muted);">Nenhum objetivo secundário definido.</div>`;
   }
-  return objetivosSecundarios.map((obj, idx) => `
-    <div class="objetivo-secundario-item" data-obj-idx="${idx}" style="margin-bottom: 12px; padding: 8px; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.15); border-radius: 4px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-        <label class="ws-label" style="margin-bottom: 0;">Objetivo Secundário ${idx + 1}</label>
-        <div class="conflito-qty-controls" style="display:flex; align-items:center; gap:4px;">
-          <button type="button" class="btn-obj-sec-dec btn-conf-qty-dec" data-idx="${idx}">-</button>
-          <input type="number" value="${obj.valor || 0}" min="0" max="99" class="conflito-dado-input obj-sec-val" readonly style="width: 32px; text-align: center;">
-          <button type="button" class="btn-obj-sec-inc btn-conf-qty-inc" data-idx="${idx}">+</button>
-          <button type="button" class="btn btn-sm btn-danger btn-remove-obj-sec" data-idx="${idx}" style="margin-left:8px; font-size: var(--font-size-xs); padding:2px 6px;">&times;</button>
+  return objetivosSecundarios.map((obj, idx) => {
+    const maxVal = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+    return `
+    <div class="objetivo-secundario-item objetivo-card" data-obj-idx="${idx}">
+      <div class="objetivo-card-header">
+        <input type="text" class="objetivo-title-input obj-sec-titulo" value="${esc(obj.titulo || '')}" placeholder="Objetivo Secundário ${idx + 1}">
+        <div class="objetivo-card-controls">
+          ${_renderObjetivoSucessoIcons(obj.valor, maxVal, "sec", idx)}
+          <div class="objetivo-config-wrapper">
+            <button type="button" class="btn-obj-config-toggle" data-idx="${idx}" title="Configurar quantidade de Sucessos">&#9881;</button>
+            <div class="objetivo-config-popover hidden">
+              <span class="objetivo-config-label">Sucessos</span>
+              <div class="objetivo-config-controls">
+                <button type="button" class="btn-obj-sec-max-dec" data-idx="${idx}" title="Diminuir limite">-</button>
+                <span class="objetivo-config-val">${maxVal}</span>
+                <button type="button" class="btn-obj-sec-max-inc" data-idx="${idx}" title="Aumentar limite">+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger btn-remove-obj-sec objetivo-remove-btn" data-idx="${idx}" title="Remover objetivo">&times;</button>
         </div>
       </div>
-      <textarea class="ws-textarea obj-sec-desc" placeholder="Descreva o objetivo secundário..." style="min-height: 48px; font-size: var(--font-size-md);">${esc(obj.descricao || '')}</textarea>
+      <div class="objetivo-nota-box">
+        <input type="text" class="objetivo-nota-input obj-sec-nota" value="${esc(obj.nota || '')}" placeholder="+ Condição / escala (ex: +1 Sucesso por Infectado além do primeiro)...">
+      </div>
+      <textarea class="ws-textarea objetivo-desc-textarea obj-sec-desc" placeholder="Resultado / efeito ao concluir o objetivo secundário...">${esc(obj.descricao || '')}</textarea>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function _renderAmeacas(c) {
@@ -259,6 +308,14 @@ export function renderConflitoSheet() {
 
   const screen = getScreen();
 
+  // Preservar posições de scroll antes de reconstruir o DOM
+  const prevWindowScrollY = window.scrollY;
+  const prevWindowScrollX = window.scrollX;
+  const prevScreenScrollTop = screen ? screen.scrollTop : 0;
+  const prevSheetScrollTop = screen?.querySelector(".world-sheet-screen")?.scrollTop || 0;
+  const prevAtivacoesScrollTop = screen?.querySelector("#conflito-ativacoes-list")?.scrollTop || 0;
+  const prevLogScrollTop = screen?.querySelector("#conflito-rolagem-log-list")?.scrollTop || 0;
+
   // Preservar estado aberto do modal de detalhes da ameaça (se houver)
   const prevDetalhesModal = screen.querySelector("#conflito-modal-ameaca-detalhes");
   const wasDetalhesOpen = prevDetalhesModal && !prevDetalhesModal.classList.contains("hidden");
@@ -280,133 +337,61 @@ export function renderConflitoSheet() {
         <div class="world-sheet-title-group">
           <input class="world-name-input" id="conflito-nome" type="text" value="${esc(c.nome)}" placeholder="Nome do Conflito">
         </div>
-        ${renderStatusBadge(c.status, STATUS_CLASS_MAP)}
         <button class="btn btn-danger btn-sm" id="btn-conflito-delete">Excluir</button>
       </div>
       <div class="world-sheet-body">
 
-        <!-- Coluna 1: Referências -->
+        <!-- Coluna 1: Referências, Descrição e Histórico -->
         <div class="card-glass conflito-col-refs">
-          <div class="conflito-refs-top-grid">
-            ${renderImageFrame(c, "conflito")}
-            <div class="conflito-refs-top-fields">
-              <div class="select-attr-row">
-                <label for="conflito-tipo">Tipo</label>
-                <select id="conflito-tipo">
-                  ${TIPO_CONFLITO.map(t => `<option ${t === c.tipoConflito ? "selected" : ""}>${t}</option>`).join("")}
-                </select>
-              </div>
-              <div class="select-attr-row">
-                <label for="conflito-status">Status</label>
-                <select id="conflito-status">
-                  ${STATUS_CONFLITO.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}
-                </select>
-              </div>
-              <div class="conflito-grau-row">
-                <div class="conflito-grau-label">
-                  <label class="ws-label ws-label-inline" style="min-width:100px;">Grau</label>
-                  <span class="attr-value-badge" id="conflito-grau-val">${c.grau}</span>
+          <div class="conflito-refs-header-grid">
+            <div class="conflito-refs-top-grid">
+              ${renderImageFrame(c, "conflito")}
+              <div class="conflito-refs-top-fields">
+                <div class="select-attr-row">
+                  <label for="conflito-tipo">Tipo</label>
+                  <select id="conflito-tipo">
+                    ${TIPO_CONFLITO.map(t => `<option ${t === c.tipoConflito ? "selected" : ""}>${t}</option>`).join("")}
+                  </select>
                 </div>
-                <div class="attr-dots" id="conflito-grau-dots">
-                  ${Array.from({ length: 10 }, (_, i) => `<span class="attr-dot${i < c.grau ? ' filled attr-dot-danger' : ''}" data-idx="${i}"></span>`).join("")}
+                <div class="select-attr-row">
+                  <label for="conflito-status">Status</label>
+                  <select id="conflito-status">
+                    ${STATUS_CONFLITO.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
                 </div>
+                <div class="conflito-grau-row">
+                  <div class="conflito-grau-label">
+                    <label class="ws-label ws-label-inline" style="min-width:100px;">Grau</label>
+                    <span class="attr-value-badge" id="conflito-grau-val">${c.grau}</span>
+                  </div>
+                  <div class="attr-dots" id="conflito-grau-dots">
+                    ${Array.from({ length: 10 }, (_, i) => `<span class="attr-dot${i < c.grau ? ' filled attr-dot-danger' : ''}" data-idx="${i}"></span>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="conflito-refs-side-col">
+              <h3 class="ws-section-title conflito-section-title">Referências</h3>
+              <div class="conflito-refs-grid">
+                ${renderRefPanelSingle("Região Associada", "conflito-ref-regiao", c.regiaoId, "regioes")}
+                ${renderRefPanelSingle("Refúgio Associado", "conflito-ref-refugio", c.refugioId, "refugios")}
+                ${renderRefPanelSingle("Local Associado", "conflito-ref-local", c.localId, "locais")}
+              </div>
+              <div>
+                <label class="ws-label">Anotações</label>
+                <textarea id="conflito-notas" class="ws-textarea conflito-notas-textarea" placeholder="Notas da sessão...">${esc(c.notas)}</textarea>
               </div>
             </div>
           </div>
-          <h3 class="ws-section-title conflito-section-title" style="margin-top: 4px;">Referências (Opcionais)</h3>
-          ${renderRefPanelSingle("Região Associada", "conflito-ref-regiao", c.regiaoId, "regioes")}
-          ${renderRefPanelSingle("Refúgio Associado", "conflito-ref-refugio", c.refugioId, "refugios")}
-          ${renderRefPanelSingle("Local Associado", "conflito-ref-local", c.localId, "locais")}
-          <div>
-            <label class="ws-label">Anotações</label>
-            <textarea id="conflito-notas" class="ws-textarea conflito-notas-textarea" placeholder="Notas da sessão...">${esc(c.notas)}</textarea>
+
+          <div class="conflito-narrativa-wrapper">
+            <label class="ws-label">Descrição / Contexto Narrativo</label>
+            <textarea id="conflito-descricao" class="ws-textarea conflito-descricao-textarea" placeholder="Descreva o conflito...">${esc(c.descricao)}</textarea>
           </div>
 
-        </div>
-
-        <!-- Coluna 2: Dados -->
-        <div class="card-glass conflito-col-dados">
-            <h3 class="ws-section-title conflito-section-title">Dados do Conflito</h3>
-            
-            <div class="conflito-dados-mid-grid">
-              <div class="conflito-rolagem-panel">
-                <div class="modal-ameaca-dice-row" style="margin-bottom: 8px;">
-                  <div class="investimento-control-group group-s" style="flex:1; flex-direction:column; padding:8px; gap:6px; cursor:default;">
-                    <img src="assets/d6/3-4(D6).webp" alt="d6" style="width:36px;height:36px;object-fit:contain;">
-                    <span style="font-size:var(--font-size-xs); color:var(--text-secondary); font-weight:bold;">d6</span>
-                    <div style="display:flex; align-items:center; gap:4px; justify-content:center;">
-                      <button type="button" class="btn-conf-qty-dec" data-sides="6" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">-</button>
-                      <span id="conflito-roll-d6-val" class="invest-val" style="min-width:16px; font-weight:bold;">${(c.d6Count ?? c.grau) || 1}</span>
-                      <button type="button" class="btn-conf-qty-inc" data-sides="6" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">+</button>
-                      <input type="hidden" id="conflito-roll-d6" value="${(c.d6Count ?? c.grau) || 1}">
-                    </div>
-                  </div>
-
-                  <div class="investimento-control-group group-a" style="flex:1; flex-direction:column; padding:8px; gap:6px; cursor:default;">
-                    <img src="assets/d10/6(D10).webp" alt="d10" style="width:36px;height:36px;object-fit:contain;">
-                    <span style="font-size:var(--font-size-xs); color:var(--text-secondary); font-weight:bold;">d10</span>
-                    <div style="display:flex; align-items:center; gap:4px; justify-content:center;">
-                      <button type="button" class="btn-conf-qty-dec" data-sides="10" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">-</button>
-                      <span id="conflito-roll-d10-val" class="invest-val" style="min-width:16px; font-weight:bold;">${c.d10Count || 0}</span>
-                      <button type="button" class="btn-conf-qty-inc" data-sides="10" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">+</button>
-                      <input type="hidden" id="conflito-roll-d10" value="${c.d10Count || 0}">
-                    </div>
-                  </div>
-
-                  <div class="investimento-control-group group-p" style="flex:1; flex-direction:column; padding:8px; gap:6px; cursor:default;">
-                    <img src="assets/d12/11(D12).webp" alt="d12" style="width:36px;height:36px;object-fit:contain;">
-                    <span style="font-size:var(--font-size-xs); color:var(--text-secondary); font-weight:bold;">d12</span>
-                    <div style="display:flex; align-items:center; gap:4px; justify-content:center;">
-                      <button type="button" class="btn-conf-qty-dec" data-sides="12" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">-</button>
-                      <span id="conflito-roll-d12-val" class="invest-val" style="min-width:16px; font-weight:bold;">${c.d12Count || 0}</span>
-                      <button type="button" class="btn-conf-qty-inc" data-sides="12" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:#fff; width:22px;height:22px;border-radius:3px;cursor:pointer;font-weight:bold;">+</button>
-                      <input type="hidden" id="conflito-roll-d12" value="${c.d12Count || 0}">
-                    </div>
-                  </div>
-                </div>
-
-                <button id="btn-conflito-roll" class="btn btn-sm btn-block conflito-roll-btn">
-                  Rolar Conflito
-                </button>
-              </div>
-
-              <!-- Condicionantes -->
-              <div class="conflito-condicionantes-section" style="background:transparent;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <h4 class="ws-label" style="margin: 0; font-size: var(--font-size-md);">Condicionantes da Cena</h4>
-                  <button type="button" class="btn btn-sm btn-blue" id="btn-conflito-add-cond" style="font-size: var(--font-size-md); padding: 2px 10px; line-height: 1.2;">+ Condicionante</button>
-                </div>
-                <div id="conflito-condicionantes-list" class="conflito-condicionantes-list">
-                  ${_renderCondicionantes(c.condicionantes)}
-                </div>
-              </div>
-            </div>
-            
-            <div class="conflito-objetivos-panel">
-              <div id="conflito-objetivos-principais-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <h4 class="ws-label" style="margin: 0; font-size: var(--font-size-md);">Objetivos Principais</h4>
-                  <button type="button" class="btn btn-sm btn-blue" id="btn-conflito-add-obj-princ">+ Objetivo</button>
-                </div>
-                <div id="conflito-objetivos-princ-list" class="conflito-objetivos-princ-list">
-                  ${_renderObjetivosPrincipais(c.objetivosPrincipais)}
-                </div>
-              </div>
-              <div id="conflito-objetivos-secundarios-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <h4 class="ws-label" style="margin: 0; font-size: var(--font-size-md);">Objetivos Secundários</h4>
-                  <button type="button" class="btn btn-sm btn-blue" id="btn-conflito-add-obj-sec">+ Objetivo</button>
-                </div>
-                <div id="conflito-objetivos-sec-list" class="conflito-objetivos-sec-list">
-                  ${_renderObjetivosSecundarios(c.objetivosSecundarios)}
-                </div>
-              </div>
-            </div>
-            
-          <!-- Rolagem de Conflito integrada -->
+          <!-- Rolagem de Conflito integrada (Histórico) -->
           <div class="conflito-rolagem-wrapper">
             <div class="conflito-rolagem-container">
-              <!-- Log de Rolagens ao lado -->
               <div class="conflito-rolagem-log">
                 <div class="conflito-log-header">
                   <span>Histórico de Rolagens</span>
@@ -418,21 +403,109 @@ export function renderConflitoSheet() {
               </div>
             </div>
           </div>
-
-          <div class="conflito-narrativa-wrapper">
-            <label class="ws-label">Descrição / Contexto Narrativo</label>
-            <textarea id="conflito-descricao" class="ws-textarea conflito-descricao-textarea" placeholder="Descreva o conflito...">${esc(c.descricao)}</textarea>
-          </div>
         </div>
 
-        <!-- Coluna 3: Ativações -->
+        <!-- Coluna 2: Objetivos e Condicionantes -->
+        <div class="card-glass conflito-col-dados">
+            <div class="conflito-objetivos-panel">
+              <div id="conflito-objetivos-principais-container" class="conflito-objetivos-section" style="border-top:none; padding-top:0;">
+                <div class="conflito-obj-banner">
+                  <div class="conflito-obj-banner-icon" aria-hidden="true">
+                    <img src="assets/sucesso.webp" alt="">
+                  </div>
+                  <h4 class="conflito-obj-banner-title">Objetivos Principais</h4>
+                  <button type="button" class="btn btn-sm btn-blue conflito-obj-add-btn" id="btn-conflito-add-obj-princ">+ Objetivo</button>
+                </div>
+                <div id="conflito-objetivos-princ-list" class="conflito-objetivos-princ-list">
+                  ${_renderObjetivosPrincipais(c.objetivosPrincipais)}
+                </div>
+              </div>
+              <div id="conflito-objetivos-secundarios-container" class="conflito-objetivos-section">
+                <div class="conflito-obj-banner">
+                  <div class="conflito-obj-banner-icon" aria-hidden="true">
+                    <img src="assets/sucesso.webp" alt="">
+                  </div>
+                  <h4 class="conflito-obj-banner-title">Objetivos Secundários</h4>
+                  <button type="button" class="btn btn-sm btn-blue conflito-obj-add-btn" id="btn-conflito-add-obj-sec">+ Objetivo</button>
+                </div>
+                <div id="conflito-objetivos-sec-list" class="conflito-objetivos-sec-list">
+                  ${_renderObjetivosSecundarios(c.objetivosSecundarios)}
+                </div>
+              </div>
+            </div>
+        </div>
+
+        <!-- Coluna 3: Dados, Ativações, Ameaças e Condicionantes -->
         <div class="card-glass conflito-col-ativacoes">
-          <div class="conflito-ativacoes-header">
-            <h3 class="ws-section-title conflito-section-title">Ativações do Conflito</h3>
+          <!-- Bloco 1: Dados do Conflito + Pool Disponível -->
+          <div class="conflito-col3-section">
+            <div class="conflito-col3-header">
+              <h3 class="conflito-col3-title">Dados do Conflito</h3>
+            </div>
+            <div class="conflito-rolagem-panel">
+              <div class="conflito-dice-row">
+                <div class="conflito-dice-card group-s">
+                  <img src="assets/d6/3-4(D6).webp" alt="d6" class="conflito-dice-img">
+                  <span class="conflito-dice-label">d6</span>
+                  <div class="conflito-dice-controls">
+                    <button type="button" class="btn-conf-qty-dec" data-sides="6">-</button>
+                    <span id="conflito-roll-d6-val" class="conflito-dice-val">${(c.d6Count ?? c.grau) || 1}</span>
+                    <button type="button" class="btn-conf-qty-inc" data-sides="6">+</button>
+                    <input type="hidden" id="conflito-roll-d6" value="${(c.d6Count ?? c.grau) || 1}">
+                  </div>
+                </div>
+
+                <div class="conflito-dice-card group-a">
+                  <img src="assets/d10/6(D10).webp" alt="d10" class="conflito-dice-img">
+                  <span class="conflito-dice-label">d10</span>
+                  <div class="conflito-dice-controls">
+                    <button type="button" class="btn-conf-qty-dec" data-sides="10">-</button>
+                    <span id="conflito-roll-d10-val" class="conflito-dice-val">${c.d10Count || 0}</span>
+                    <button type="button" class="btn-conf-qty-inc" data-sides="10">+</button>
+                    <input type="hidden" id="conflito-roll-d10" value="${c.d10Count || 0}">
+                  </div>
+                </div>
+
+                <div class="conflito-dice-card group-p">
+                  <img src="assets/d12/11(D12).webp" alt="d12" class="conflito-dice-img">
+                  <span class="conflito-dice-label">d12</span>
+                  <div class="conflito-dice-controls">
+                    <button type="button" class="btn-conf-qty-dec" data-sides="12">-</button>
+                    <span id="conflito-roll-d12-val" class="conflito-dice-val">${c.d12Count || 0}</span>
+                    <button type="button" class="btn-conf-qty-inc" data-sides="12">+</button>
+                    <input type="hidden" id="conflito-roll-d12" value="${c.d12Count || 0}">
+                  </div>
+                </div>
+
+                <button id="btn-conflito-roll" class="btn btn-sm btn-block conflito-roll-btn">
+                  Rolar
+                </button>
+              </div>
+            </div>
             <div id="conflito-last-roll-container"></div>
           </div>
-          <div id="conflito-ativacoes-list" class="conflito-ativacoes-list">
-            ${c.ativacoes.map((act, idx) => {
+
+          <!-- Bloco 2: Condicionantes da Cena -->
+          <div class="conflito-col3-section conflito-condicionantes-section">
+            <div class="conflito-col3-header">
+              <h3 class="conflito-col3-title">Condicionantes da Cena</h3>
+              <button type="button" class="btn btn-sm btn-blue conflito-col3-add-btn" id="btn-conflito-add-cond">+ Condicionante</button>
+            </div>
+            <div id="conflito-condicionantes-list" class="conflito-condicionantes-list">
+              ${_renderCondicionantes(c.condicionantes)}
+            </div>
+          </div>
+
+          <!-- Bloco 3: Ativações do Conflito -->
+          <div class="conflito-col3-section">
+            <div class="conflito-col3-header">
+              <h3 class="conflito-col3-title">Ativações do Conflito</h3>
+              <button type="button" id="btn-open-nova-ativacao-modal" class="btn btn-sm btn-blue conflito-col3-add-btn">+ Ativação</button>
+            </div>
+            <div id="conflito-ativacoes-list" class="conflito-ativacoes-list">
+              ${c.ativacoes.length === 0
+                ? `<div class="world-list-empty conflito-empty-box">Nenhuma ativação cadastrada.</div>`
+                : c.ativacoes.map((act, idx) => {
     const cleanTrigger = act.gatilho.toUpperCase().replace(/\s+/g, "");
     const requiredS = (cleanTrigger.match(/S/g) || []).length;
     const requiredA = (cleanTrigger.match(/[AB]/g) || []).length;
@@ -442,7 +515,6 @@ export function renderConflitoSheet() {
     const investedS = act.investedS || 0;
     const investedA = act.investedA || 0;
     const investedP = act.investedP || 0;
-    const totalInvested = investedS + investedA + investedP;
 
     const isCompleted = totalRequired > 0 &&
       investedS >= requiredS &&
@@ -484,31 +556,14 @@ export function renderConflitoSheet() {
                 </div>
               `;
   }).join("")}
-          </div>
-
-          <!-- Guia Rápido de Regras (pág. 33) -->
-          <div class="conflito-guia-rapido">
-            <button type="button" class="btn-toggle-guia" id="btn-toggle-guia">
-              <span>Guia de Regras (pág. 33)</span>
-              <span class="guia-arrow">▼</span>
-            </button>
-            <div class="guia-body hidden" id="conflito-guia-body">
-              <p><strong>Assimilador(a) em Conflito:</strong></p>
-              <p>• Rola dados do Conflito &rarr; Investe <strong>todos</strong> os pontos de PRESSÃO e SUCESSO em ativações do Conflito.</p>
-              <p>• Rola dados da Ameaça &rarr; Investe <strong>todos</strong> os pontos de PRESSÃO e SUCESSO em ativações da Ameaça (repete p/ cada Ameaça).</p>
-              <p><strong>Adaptação:</strong> Usado para ativações com custo direto de ADAPTAÇÃO, para <em>Adaptar Ação Anterior</em> (reinvestir P/S) ou <em>Ignorar Penalidade</em> de custo.</p>
             </div>
           </div>
 
-          <button id="btn-open-nova-ativacao-modal" class="btn btn-sm btn-block conflito-add-ativacao-btn" style="margin-top: 10px;">
-            Nova Ativação
-          </button>
-
-          <!-- Ameaças Ativas -->
-          <div class="conflito-ameacas-section">
-            <div class="conflito-ameacas-header">
-              <h4>Ameaças Ativas</h4>
-              <button type="button" class="btn btn-sm btn-blue" id="btn-conflito-add-ameaca">+ Ameaça</button>
+          <!-- Bloco 4: Ameaças Ativas -->
+          <div class="conflito-col3-section conflito-ameacas-section">
+            <div class="conflito-col3-header">
+              <h3 class="conflito-col3-title">Ameaças Ativas</h3>
+              <button type="button" class="btn btn-sm btn-blue conflito-col3-add-btn" id="btn-conflito-add-ameaca">+ Ameaça</button>
             </div>
             <div id="conflito-ameacas-list" class="conflito-ameacas-list">
               ${_renderAmeacas(c)}
@@ -691,6 +746,16 @@ export function renderConflitoSheet() {
   if (wasDetalhesOpen && openAmeacaIdx !== null && c.ameacas && c.ameacas[openAmeacaIdx]) {
     screen.querySelector(`.btn-view-ameaca[data-idx="${openAmeacaIdx}"]`)?.click();
   }
+
+  // Restaurar posições de scroll para evitar pulo da página ao re-renderizar
+  if (screen) screen.scrollTop = prevScreenScrollTop;
+  const newSheet = screen?.querySelector(".world-sheet-screen");
+  if (newSheet) newSheet.scrollTop = prevSheetScrollTop;
+  const newAtivacoesList = screen?.querySelector("#conflito-ativacoes-list");
+  if (newAtivacoesList) newAtivacoesList.scrollTop = prevAtivacoesScrollTop;
+  const newLogList = screen?.querySelector("#conflito-rolagem-log-list");
+  if (newLogList) newLogList.scrollTop = prevLogScrollTop;
+  window.scrollTo(prevWindowScrollX, prevWindowScrollY);
 }
 
 function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
@@ -1343,19 +1408,34 @@ function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
   // --- CONTROLES DE CONDICIONANTES ---
   screen.querySelector("#btn-conflito-add-cond")?.addEventListener("click", () => {
     if (!c.condicionantes) c.condicionantes = [];
-    c.condicionantes.push("");
+    c.condicionantes.push({ nome: "", texto: "" });
     saveConflito(c);
     renderConflitoSheet();
-    // Foca no último input adicionado
-    const inputs = screen.querySelectorAll(".cond-texto");
+    // Foca no nome do último condicionante adicionado
+    const inputs = screen.querySelectorAll(".cond-nome");
     if (inputs.length > 0) inputs[inputs.length - 1].focus();
   });
 
+  const _ensureCondObj = (idx) => {
+    if (!c.condicionantes) c.condicionantes = [];
+    if (typeof c.condicionantes[idx] !== "object" || c.condicionantes[idx] === null) {
+      c.condicionantes[idx] = { nome: "", texto: c.condicionantes[idx] || "" };
+    }
+    return c.condicionantes[idx];
+  };
+
+  screen.querySelectorAll(".cond-nome").forEach(input => {
+    input.addEventListener("input", e => {
+      const idx = parseInt(e.target.closest(".world-list-item").dataset.condIdx, 10);
+      _ensureCondObj(idx).nome = e.target.value;
+      saveConflito(c);
+    });
+  });
+
   screen.querySelectorAll(".cond-texto").forEach(input => {
-    input.addEventListener("change", e => {
-      const idx = parseInt(e.target.closest(".world-list-item").dataset.condIdx);
-      if (!c.condicionantes) c.condicionantes = [];
-      c.condicionantes[idx] = e.target.value;
+    input.addEventListener("input", e => {
+      const idx = parseInt(e.target.closest(".world-list-item").dataset.condIdx, 10);
+      _ensureCondObj(idx).texto = e.target.value;
       saveConflito(c);
     });
   });
@@ -2063,7 +2143,21 @@ function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
   });
 }
 
+let _objPopoverOutsideListenerBound = false;
+
+function _ensureObjPopoverOutsideClickListener() {
+  if (_objPopoverOutsideListenerBound) return;
+  _objPopoverOutsideListenerBound = true;
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".objetivo-config-wrapper")) return;
+    document.querySelectorAll(".objetivo-config-popover:not(.hidden)").forEach(p => {
+      p.classList.add("hidden");
+    });
+  });
+}
+
 function _attachObjetivosPrincipaisListeners(c) {
+  _ensureObjPopoverOutsideClickListener();
   const screen = getScreen();
   if (!screen) return;
   const container = screen.querySelector("#conflito-objetivos-principais-container");
@@ -2075,35 +2169,66 @@ function _attachObjetivosPrincipaisListeners(c) {
   newContainer.addEventListener("click", (e) => {
     if (e.target.closest("#btn-conflito-add-obj-princ")) {
       if (!c.objetivosPrincipais) c.objetivosPrincipais = [];
-      c.objetivosPrincipais.push({ descricao: "", valor: 0 });
+      c.objetivosPrincipais.push({ titulo: "", nota: "", descricao: "", valor: 0, maxSucessos: 6 });
       saveConflito(c);
       renderConflitoSheet();
       return;
     }
 
-    const btnDec = e.target.closest(".btn-obj-princ-dec");
-    if (btnDec) {
-      const idx = parseInt(btnDec.dataset.idx);
-      c.objetivosPrincipais[idx].valor = Math.max(0, (c.objetivosPrincipais[idx].valor || 0) - 1);
-      saveConflito(c);
-      const valInput = btnDec.parentElement.querySelector(".obj-princ-val");
-      if (valInput) valInput.value = c.objetivosPrincipais[idx].valor;
+    const configToggle = e.target.closest(".btn-obj-config-toggle");
+    if (configToggle) {
+      e.stopPropagation();
+      const popover = configToggle.parentElement.querySelector(".objetivo-config-popover");
+      const wasHidden = popover.classList.contains("hidden");
+      screen.querySelectorAll(".objetivo-config-popover").forEach(p => p.classList.add("hidden"));
+      if (wasHidden) popover.classList.remove("hidden");
       return;
     }
 
-    const btnInc = e.target.closest(".btn-obj-princ-inc");
-    if (btnInc) {
-      const idx = parseInt(btnInc.dataset.idx);
-      c.objetivosPrincipais[idx].valor = (c.objetivosPrincipais[idx].valor || 0) + 1;
+    const iconBtn = e.target.closest(".objetivo-sucesso-icon-btn");
+    if (iconBtn) {
+      const idx = parseInt(iconBtn.dataset.idx, 10);
+      const clickedVal = parseInt(iconBtn.dataset.val, 10);
+      const currentVal = c.objetivosPrincipais[idx].valor || 0;
+      c.objetivosPrincipais[idx].valor = currentVal === clickedVal ? clickedVal - 1 : clickedVal;
       saveConflito(c);
-      const valInput = btnInc.parentElement.querySelector(".obj-princ-val");
-      if (valInput) valInput.value = c.objetivosPrincipais[idx].valor;
+      renderConflitoSheet();
+      return;
+    }
+
+    const btnMaxDec = e.target.closest(".btn-obj-princ-max-dec");
+    if (btnMaxDec) {
+      e.stopPropagation();
+      const idx = parseInt(btnMaxDec.dataset.idx, 10);
+      const obj = c.objetivosPrincipais[idx];
+      const curMax = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+      const nextMax = Math.max(1, curMax - 1);
+      obj.maxSucessos = nextMax;
+      if ((obj.valor || 0) > nextMax) obj.valor = nextMax;
+      saveConflito(c);
+      renderConflitoSheet();
+      const reopened = getScreen().querySelector(`.objetivo-principal-item[data-obj-idx="${idx}"] .objetivo-config-popover`);
+      if (reopened) reopened.classList.remove("hidden");
+      return;
+    }
+
+    const btnMaxInc = e.target.closest(".btn-obj-princ-max-inc");
+    if (btnMaxInc) {
+      e.stopPropagation();
+      const idx = parseInt(btnMaxInc.dataset.idx, 10);
+      const obj = c.objetivosPrincipais[idx];
+      const curMax = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+      obj.maxSucessos = Math.min(20, curMax + 1);
+      saveConflito(c);
+      renderConflitoSheet();
+      const reopened = getScreen().querySelector(`.objetivo-principal-item[data-obj-idx="${idx}"] .objetivo-config-popover`);
+      if (reopened) reopened.classList.remove("hidden");
       return;
     }
 
     const btnRemove = e.target.closest(".btn-remove-obj-princ");
     if (btnRemove) {
-      const idx = parseInt(btnRemove.dataset.idx);
+      const idx = parseInt(btnRemove.dataset.idx, 10);
       if (confirm("Remover este objetivo principal?")) {
         c.objetivosPrincipais.splice(idx, 1);
         saveConflito(c);
@@ -2114,13 +2239,18 @@ function _attachObjetivosPrincipaisListeners(c) {
   });
 
   newContainer.addEventListener("input", (e) => {
+    const itemEl = e.target.closest(".objetivo-principal-item");
+    if (!itemEl) return;
+    const idx = parseInt(itemEl.dataset.objIdx, 10);
     if (e.target.classList.contains("obj-princ-desc")) {
-      const itemEl = e.target.closest(".objetivo-principal-item");
-      if (itemEl) {
-        const idx = parseInt(itemEl.dataset.objIdx);
-        c.objetivosPrincipais[idx].descricao = e.target.value;
-        saveConflito(c);
-      }
+      c.objetivosPrincipais[idx].descricao = e.target.value;
+      saveConflito(c);
+    } else if (e.target.classList.contains("obj-princ-titulo")) {
+      c.objetivosPrincipais[idx].titulo = e.target.value;
+      saveConflito(c);
+    } else if (e.target.classList.contains("obj-princ-nota")) {
+      c.objetivosPrincipais[idx].nota = e.target.value;
+      saveConflito(c);
     }
   });
 }
@@ -2135,38 +2265,67 @@ function _attachObjetivosSecundariosListeners(c) {
   newContainer.addEventListener("click", (e) => {
     if (e.target.closest("#btn-conflito-add-obj-sec")) {
       if (!c.objetivosSecundarios) c.objetivosSecundarios = [];
-      c.objetivosSecundarios.push({ descricao: "", valor: 0 });
+      c.objetivosSecundarios.push({ titulo: "", nota: "", descricao: "", valor: 0, maxSucessos: 6 });
       saveConflito(c);
       renderConflitoSheet();
       return;
     }
 
-    // Decrementar
-    const btnDec = e.target.closest(".btn-obj-sec-dec");
-    if (btnDec) {
-      const idx = parseInt(btnDec.dataset.idx);
-      c.objetivosSecundarios[idx].valor = Math.max(0, (c.objetivosSecundarios[idx].valor || 0) - 1);
-      saveConflito(c);
-      const valInput = btnDec.parentElement.querySelector(".obj-sec-val");
-      if (valInput) valInput.value = c.objetivosSecundarios[idx].valor;
+    const configToggle = e.target.closest(".btn-obj-config-toggle");
+    if (configToggle) {
+      e.stopPropagation();
+      const popover = configToggle.parentElement.querySelector(".objetivo-config-popover");
+      const wasHidden = popover.classList.contains("hidden");
+      getScreen().querySelectorAll(".objetivo-config-popover").forEach(p => p.classList.add("hidden"));
+      if (wasHidden) popover.classList.remove("hidden");
       return;
     }
 
-    // Incrementar
-    const btnInc = e.target.closest(".btn-obj-sec-inc");
-    if (btnInc) {
-      const idx = parseInt(btnInc.dataset.idx);
-      c.objetivosSecundarios[idx].valor = (c.objetivosSecundarios[idx].valor || 0) + 1;
+    const iconBtn = e.target.closest(".objetivo-sucesso-icon-btn");
+    if (iconBtn) {
+      const idx = parseInt(iconBtn.dataset.idx, 10);
+      const clickedVal = parseInt(iconBtn.dataset.val, 10);
+      const currentVal = c.objetivosSecundarios[idx].valor || 0;
+      c.objetivosSecundarios[idx].valor = currentVal === clickedVal ? clickedVal - 1 : clickedVal;
       saveConflito(c);
-      const valInput = btnInc.parentElement.querySelector(".obj-sec-val");
-      if (valInput) valInput.value = c.objetivosSecundarios[idx].valor;
+      renderConflitoSheet();
+      return;
+    }
+
+    const btnMaxDec = e.target.closest(".btn-obj-sec-max-dec");
+    if (btnMaxDec) {
+      e.stopPropagation();
+      const idx = parseInt(btnMaxDec.dataset.idx, 10);
+      const obj = c.objetivosSecundarios[idx];
+      const curMax = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+      const nextMax = Math.max(1, curMax - 1);
+      obj.maxSucessos = nextMax;
+      if ((obj.valor || 0) > nextMax) obj.valor = nextMax;
+      saveConflito(c);
+      renderConflitoSheet();
+      const reopened = getScreen().querySelector(`.objetivo-secundario-item[data-obj-idx="${idx}"] .objetivo-config-popover`);
+      if (reopened) reopened.classList.remove("hidden");
+      return;
+    }
+
+    const btnMaxInc = e.target.closest(".btn-obj-sec-max-inc");
+    if (btnMaxInc) {
+      e.stopPropagation();
+      const idx = parseInt(btnMaxInc.dataset.idx, 10);
+      const obj = c.objetivosSecundarios[idx];
+      const curMax = obj.maxSucessos != null ? Math.max(1, parseInt(obj.maxSucessos, 10) || 6) : Math.max(6, obj.valor || 0);
+      obj.maxSucessos = Math.min(20, curMax + 1);
+      saveConflito(c);
+      renderConflitoSheet();
+      const reopened = getScreen().querySelector(`.objetivo-secundario-item[data-obj-idx="${idx}"] .objetivo-config-popover`);
+      if (reopened) reopened.classList.remove("hidden");
       return;
     }
 
     // Remover
     const btnRemove = e.target.closest(".btn-remove-obj-sec");
     if (btnRemove) {
-      const idx = parseInt(btnRemove.dataset.idx);
+      const idx = parseInt(btnRemove.dataset.idx, 10);
       if (confirm("Remover este objetivo secundário?")) {
         c.objetivosSecundarios.splice(idx, 1);
         saveConflito(c);
@@ -2177,13 +2336,18 @@ function _attachObjetivosSecundariosListeners(c) {
   });
 
   newContainer.addEventListener("input", (e) => {
+    const itemEl = e.target.closest(".objetivo-secundario-item");
+    if (!itemEl) return;
+    const idx = parseInt(itemEl.dataset.objIdx, 10);
     if (e.target.classList.contains("obj-sec-desc")) {
-      const itemEl = e.target.closest(".objetivo-secundario-item");
-      if (itemEl) {
-        const idx = parseInt(itemEl.dataset.objIdx);
-        c.objetivosSecundarios[idx].descricao = e.target.value;
-        saveConflito(c);
-      }
+      c.objetivosSecundarios[idx].descricao = e.target.value;
+      saveConflito(c);
+    } else if (e.target.classList.contains("obj-sec-titulo")) {
+      c.objetivosSecundarios[idx].titulo = e.target.value;
+      saveConflito(c);
+    } else if (e.target.classList.contains("obj-sec-nota")) {
+      c.objetivosSecundarios[idx].nota = e.target.value;
+      saveConflito(c);
     }
   });
 }

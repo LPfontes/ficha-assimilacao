@@ -114,24 +114,22 @@ export function renderRefPanelSingle(label, id, currentId, stateKey) {
   
   const chipHtml = currentItem 
     ? `<span class="ref-chip">
-         <span>${esc(currentItem.name || currentItem.nome)}</span>
-         <button class="btn-remove-ref" data-refid="${currentItem.id}" data-refcontainer="${id}" title="Remover vínculo">&times;</button>
+         <button type="button" class="ref-chip-open-btn" data-refid="${currentItem.id}" data-statekey="${stateKey}" title="Abrir ${esc(currentItem.name || currentItem.nome)}">${esc(currentItem.name || currentItem.nome)}</button>
+         <button type="button" class="btn-remove-ref" data-refid="${currentItem.id}" data-refcontainer="${id}" title="Remover vínculo">&times;</button>
        </span>`
-    : `<span style="font-size: var(--font-size-xs);color:var(--text-muted);">Nenhum vinculado</span>`;
+    : `<span class="ref-panel-empty">Nenhum vinculado</span>`;
     
   const addHtml = items.length > 0
-    ? `<div style="margin-top:8px;">
-         <button class="btn btn-sm btn-secondary btn-open-ref-modal-single btn-blue" data-refcontainer="${id}" data-reflabel="${esc(label)}" data-statekey="${stateKey}" data-currentids="${currentId || ''}">
-           + ${currentItem ? 'Alterar' : 'Vincular'}
-         </button>
-       </div>`
+    ? `<button type="button" class="btn btn-sm btn-secondary btn-open-ref-modal-single btn-blue ref-panel-add-btn" data-refcontainer="${id}" data-reflabel="${esc(label)}" data-statekey="${stateKey}" data-currentids="${currentId || ''}" title="${currentItem ? 'Alterar' : 'Vincular'} ${esc(label)}">+</button>`
     : "";
 
   return `
-    <div style="margin-bottom:8px;">
-      <label style="font-family:var(--font-heading);font-size:var(--font-size-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;">${esc(label)}</label>
+    <div class="ref-panel-group">
+      <div class="ref-panel-header">
+        <label class="ref-panel-label">${esc(label)}</label>
+        ${addHtml}
+      </div>
       <div class="ref-chips-container" id="${id}-chips">${chipHtml}</div>
-      ${addHtml}
     </div>
   `;
 }
@@ -259,4 +257,34 @@ export function renderProfileCard(entity, prefix, config) {
       </div>
     </div>
   `;
+}
+
+// Navegação global ao clicar em um chip de referência (.ref-chip-open-btn)
+if (typeof document !== "undefined" && !window._refChipOpenListenerBound) {
+  window._refChipOpenListenerBound = true;
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".ref-chip-open-btn");
+    if (!btn) return;
+    const refId = btn.dataset.refid;
+    const stateKey = btn.dataset.statekey;
+    if (!refId || !stateKey) return;
+
+    const items = worldState[stateKey] || [];
+    const item = items.find(i => i.id === refId);
+    if (!item) return;
+
+    if (stateKey === "regioes") {
+      const { loadRegiaoSheet } = await import("./regiao.js");
+      loadRegiaoSheet(item);
+    } else if (stateKey === "refugios") {
+      const { loadRefugioSheet } = await import("./refugio.js");
+      loadRefugioSheet(item);
+    } else if (stateKey === "locais") {
+      const { loadLocalSheet } = await import("./local.js");
+      loadLocalSheet(item);
+    } else if (stateKey === "conflitos") {
+      const { loadConflitoSheet } = await import("./conflito.js");
+      loadConflitoSheet(item);
+    }
+  });
 }

@@ -26,7 +26,6 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  padding: 32px 24px;
 }
 
 /* Título da landing */
@@ -111,16 +110,6 @@
   font-size: 1.1em;
 }
 
-/* ==========================================================
-   GRID DE PERSONAGENS
-   ========================================================== */
-.characters-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-  width: 100%;
-}
 
 /* ==========================================================
    CARD DE PERSONAGEM
@@ -792,12 +781,6 @@
     gap: 4px;
   }
 
-  /* Landing content padding and max width */
-  .landing-content {
-    max-width: 100%;
-    gap: 8px;
-    padding: 0;
-  }
 
   .landing-tabs {
     gap: 6px;
@@ -815,11 +798,7 @@
     font-size: var(--font-size-xxl);
   }
 
-  .characters-grid {
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
+ 
 
   .character-card {
     width: 120px;
