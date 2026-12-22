@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
   regioes:   "assimilação_rpg_regioes",
   conflitos: "assimilação_rpg_conflitos",
   locais:    "assimilação_rpg_locais",
+  ameacas:   "assimilação_rpg_ameacas",
   itensDb:   "assimilação_rpg_itens_db",
 };
 
@@ -19,12 +20,14 @@ export const worldState = {
   regioes:   [],
   conflitos: [],
   locais:    [],
+  ameacas:   [],
   itensDb:   [],
   currentRefugio:  null,
   currentRegiao:   null,
   currentConflito: null,
   currentLocal:    null,
-  sheetMode: "personagem", // "personagem" | "refugio" | "regiao" | "conflito" | "local"
+  currentAmeaca:   null,
+  sheetMode: "personagem", // "personagem" | "refugio" | "regiao" | "conflito" | "local" | "ameaca"
 };
 
 // ---- Helpers de storage genéricos ----
@@ -187,6 +190,7 @@ export function createNewConflito(name = "Novo Conflito") {
     status: "Ativo",
     ativacoes: [],
     rolagens: [],
+    ameacasIds: [],
     regiaoId: null,
     refugioId: null,
     localId: null,
@@ -236,6 +240,41 @@ export function createNewLocal(name = "Novo Local") {
 }
 
 // =====================================================
+// AMEAÇAS
+// =====================================================
+export function loadAmeacasFromStorage() {
+  loadFromStorage("ameacas", "ameacas");
+}
+
+export function saveAmeaca(ameaca) {
+  upsert("ameacas", ameaca);
+  saveToStorage("ameacas", "ameacas");
+}
+
+export function deleteAmeaca(id) {
+  worldState.ameacas = worldState.ameacas.filter(a => a.id !== id);
+  saveToStorage("ameacas", "ameacas");
+  if (worldState.currentAmeaca?.id === id) worldState.currentAmeaca = null;
+}
+
+export function createNewAmeaca(name = "Nova Ameaça") {
+  return {
+    id: generateId("ameaca"),
+    tipo: "ameaca",
+    nome: name,
+    imagem: "",
+    descricao: "",
+    objetivoTipo: "Principal",
+    d6: 1,
+    d10: 0,
+    d12: 0,
+    ativacoes: [],
+    rolagens: [],
+    notas: "",
+  };
+}
+
+// =====================================================
 // HELPERS DE LOOKUP (para painéis de referência)
 // =====================================================
 export function getRefugioById(id) {
@@ -249,6 +288,9 @@ export function getConflitoById(id) {
 }
 export function getLocalById(id) {
   return worldState.locais.find(l => l.id === id) || null;
+}
+export function getAmeacaById(id) {
+  return worldState.ameacas.find(a => a.id === id) || null;
 }
 
 // =====================================================
@@ -374,6 +416,7 @@ export function loadAllWorldData() {
   loadRegioesFromStorage();
   loadConflitosFromStorage();
   loadLocaisFromStorage();
+  loadAmeacasFromStorage();
   loadItensDb();
   loadAmeacasFromDb();
 }

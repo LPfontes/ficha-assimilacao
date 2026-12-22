@@ -285,6 +285,9 @@ if (typeof document !== "undefined" && !window._refChipOpenListenerBound) {
     } else if (stateKey === "conflitos") {
       const { loadConflitoSheet } = await import("./conflito.js");
       loadConflitoSheet(item);
+    } else if (stateKey === "ameacas") {
+      const { loadAmeacaSheet } = await import("./ameaca.js");
+      loadAmeacaSheet(item);
     }
   });
 }

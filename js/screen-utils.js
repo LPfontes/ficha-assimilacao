@@ -1,5 +1,5 @@
 export function hideAllScreens() {
-  ["refugio-screen", "regiao-screen", "conflito-screen", "local-screen", "sheet-screen"].forEach(id => {
+  ["refugio-screen", "regiao-screen", "conflito-screen", "local-screen", "ameaca-screen", "sheet-screen"].forEach(id => {
     document.getElementById(id)?.classList.add("hidden");
   });
 }

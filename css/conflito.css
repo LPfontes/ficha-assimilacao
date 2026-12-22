@@ -1429,12 +1429,17 @@
 
 .conflito-condicionante-input {
   width: 100%;
+  min-height: 44px;
   font-size: var(--font-size-xs);
+  font-family: inherit;
+  line-height: 1.4;
   background: transparent;
   border: none;
   color: var(--text-secondary);
   padding: 2px 0;
   outline: none;
+  resize: vertical;
+  box-sizing: border-box;
 }
 
 .conflito-condicionante-input::placeholder {
@@ -2267,8 +2272,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  background: rgba(255, 255, 255, 0.04);
+  padding: 4px 8px;
   font-size: var(--font-size-md);
   font-weight: 700;
 }
@@ -2321,5 +2325,294 @@
   border: 1px dashed rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.12);
+}
+
+/* ----------------------------------------------------------
+   FICHA PRÓPRIA DE AMEAÇA (TELA CHEIA E MODAL)
+   ---------------------------------------------------------- */
+.sheet-type-badge.badge-ameaca {
+  background: rgba(234, 88, 12, 0.18);
+  border: 1px solid rgba(234, 88, 12, 0.45);
+  color: #fdba74;
+}
+
+.ameaca-sheet-body {
+  grid-template-columns: 0.95fr 1.05fr !important;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .ameaca-sheet-body {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.ameaca-meta-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ameaca-sheet-modal-overlay {
+  z-index: 1200;
+  padding: 20px;
+}
+
+.ameaca-sheet-modal-box {
+  width: min(1120px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: var(--bg-panel, #121216);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+}
+
+.ameaca-modal-sheet {
+  padding: 14px;
+  min-height: auto;
+}
+
+.ameaca-ativacoes-list {
+  max-height: 420px;
+}
+
+.ameaca-act-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ameaca-act-titulo-input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  outline: none;
+}
+
+.ameaca-act-gatilho-input {
+  width: 72px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  outline: none;
+}
+
+.ameaca-act-efeito-input {
+  min-height: 44px;
+  font-size: var(--font-size-xs);
+}
+
+.ameaca-act-invest-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ameaca-act-invest-row .btn-ameaca-inv-dec,
+.ameaca-act-invest-row .btn-ameaca-inv-inc {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.btn-ameaca-gastar-act {
+  background: rgba(255, 200, 0, 0.12);
+  border: 1px solid rgba(255, 200, 0, 0.35);
+  color: var(--color-gold-glow);
+  font-size: var(--font-size-xs);
+  padding: 2px 8px;
+}
+
+.conflito-ameaca-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.conflito-log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+}
+
+.conflito-log-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--font-size-xs);
+}
+
+.conflito-log-totals {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.conflito-log-formula {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.conflito-log-time {
+  color: var(--text-muted);
+}
+
+.conflito-log-faces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conflito-log-die-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+/* Tabs de Ativações / Histórico (Conflito e Ameaça) */
+.ativacoes-tabs-bar {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+}
+
+.ativacoes-tab-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ativacoes-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.ativacoes-tab-btn.active {
+  background: rgba(20, 90, 140, 0.35);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #fff;
+}
+
+.ativacoes-hist-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.ativacoes-hist-toolbar .btn {
+  font-size: var(--font-size-xs);
+  padding: 2px 8px;
+  height: 22px;
+  min-height: 22px;
+  line-height: 1.2;
+}
+
+.ativacoes-hist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 3px solid rgba(234, 179, 8, 0.55);
+  border-radius: 4px;
+}
+
+.ativacoes-hist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ativacoes-hist-titulo {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.ativacoes-hist-time {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.ativacoes-hist-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ativacoes-hist-efeito {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Padronização dos botões de ação das ativações (tamanho de Gastar) */
+.investimento-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.investimento-actions .btn,
+.investimento-actions .btn-reset-ativacao,
+.investimento-actions .btn-edit-ativacao,
+.investimento-actions .btn-delete-ativacao,
+.investimento-actions .btn-reset-ativacao-ameaca,
+.investimento-actions .btn-edit-ativacao-ameaca,
+.investimento-actions .btn-delete-ativacao-ameaca {
+  font-size: var(--font-size-xs) !important;
+  padding: 2px 8px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  line-height: 1.2 !important;
+  border-radius: 3px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 

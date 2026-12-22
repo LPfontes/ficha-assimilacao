@@ -121,7 +121,7 @@ export function showLandingScreen(restore = true) {
   el.wizardScreen.classList.add("hidden");
   el.sheetScreen.classList.add("hidden");
   document.getElementById("campaign-screen")?.classList.add("hidden");
-  ["refugio-screen","regiao-screen","conflito-screen","local-screen"].forEach(id => {
+  ["refugio-screen","regiao-screen","conflito-screen","local-screen","ameaca-screen"].forEach(id => {
     document.getElementById(id)?.classList.add("hidden");
   });
   if (restore) {
@@ -154,7 +154,12 @@ function openSheetTypeModal(folderId = null) {
       <div class="sheet-type-card" data-type="conflito" tabindex="0">
         
         <span class="type-label" style="color:hsl(0,60%,58%);">Conflito</span>
-        <span class="type-desc">Ameaça ou crise narrativa</span>
+        <span class="type-desc">Cena de conflito ou crise narrativa</span>
+      </div>
+      <div class="sheet-type-card" data-type="ameaca" tabindex="0">
+        
+        <span class="type-label" style="color:hsl(15,75%,58%);">Ameaça</span>
+        <span class="type-desc">Criatura, perigo ou oponente</span>
       </div>
       <div class="sheet-type-card" data-type="local" tabindex="0">
         
@@ -228,6 +233,17 @@ async function _createSheetByType(type, folderId = null) {
       }
       break;
     }
+    case "ameaca": {
+      const { startNewAmeaca } = await import("./ameaca.js");
+      landingScreen.classList.add("hidden");
+      startNewAmeaca();
+      if (folderId && window._worldState?.currentAmeaca) {
+        window._worldState.currentAmeaca.folderId = folderId;
+        const ws = await import("./world-state.js");
+        ws.saveAmeaca(window._worldState.currentAmeaca);
+      }
+      break;
+    }
     case "local": {
       const { startNewLocal } = await import("./local.js");
       window._worldStateCharacters = state.characters;
@@ -284,6 +300,7 @@ export function renderCharactersList() {
     ...(worldState.refugios  || []).map(r => ({ ...r, _sheetType: "refugio"  })),
     ...(worldState.regioes   || []).map(r => ({ ...r, _sheetType: "regiao"   })),
     ...(worldState.conflitos || []).map(c => ({ ...c, _sheetType: "conflito" })),
+    ...(worldState.ameacas   || []).map(a => ({ ...a, _sheetType: "ameaca"   })),
     ...(worldState.locais    || []).map(l => ({ ...l, _sheetType: "local"    })),
     ...campaigns.map(c => ({ id: c.code, name: c.name, hostName: c.hostName, folderId: c.folderId || null, createdAt: c.createdAt || Date.now(), _sheetType: "campanha" })),
   ].sort((a, b) => {
@@ -302,6 +319,7 @@ export function renderCharactersList() {
     refugio:   `<span class="sheet-type-badge badge-refugio">Refúgio</span>`,
     regiao:    `<span class="sheet-type-badge badge-regiao">Região</span>`,
     conflito:  `<span class="sheet-type-badge badge-conflito">Conflito</span>`,
+    ameaca:    `<span class="sheet-type-badge badge-ameaca">Ameaça</span>`,
     local:     `<span class="sheet-type-badge badge-local">Local</span>`,
     campanha:  `<span class="sheet-type-badge badge-campanha">Mesa de Jogo</span>`,
   };
@@ -311,6 +329,10 @@ export function renderCharactersList() {
     refugio:   item => `Pop ${item.populacao||0} • Def ${item.defesa||0}`,
     regiao:    item => `Perigo ${item.perigo||0} • Tam ${item.tamanho||0}`,
     conflito:  item => `${item.tipoConflito||"Conflito"} • Grau ${item.grau||0}`,
+    ameaca:    item => {
+      const dice = [item.d6 > 0 ? `${item.d6}d6` : "", item.d10 > 0 ? `${item.d10}d10` : "", item.d12 > 0 ? `${item.d12}d12` : ""].filter(Boolean).join(" + ") || "Sem dados";
+      return `${item.objetivoTipo || "Principal"} • ${dice}`;
+    },
     local:     item => item.tipoLocal || "",
     campanha:  item => `Mestre: ${item.hostName || "Mestre"}`,
   };
@@ -590,7 +612,7 @@ function attachCardListeners() {
         }
       } else {
         const { worldState } = _getWorldState();
-        const listName = type === "refugio" ? "refugios" : type === "regiao" ? "regioes" : type === "conflito" ? "conflitos" : "locais";
+        const listName = type === "refugio" ? "refugios" : type === "regiao" ? "regioes" : type === "conflito" ? "conflitos" : type === "ameaca" ? "ameacas" : "locais";
         sheetObj = (worldState[listName] || []).find(x => x.id === id);
       }
       
@@ -682,6 +704,11 @@ async function _openWorldSheet(type, id) {
       if (item) { const m = await import("./conflito.js"); m.loadConflitoSheet(item); }
       break;
     }
+    case "ameaca": {
+      const item = (worldState.ameacas || []).find(a => a.id === id);
+      if (item) { const m = await import("./ameaca.js"); m.loadAmeacaSheet(item); }
+      break;
+    }
     case "local": {
       const item = (worldState.locais || []).find(l => l.id === id);
       if (item) {
@@ -695,13 +722,14 @@ async function _openWorldSheet(type, id) {
 }
 
 async function _deleteWorldSheet(type, id) {
-  const labels = { refugio: "Refúgio", regiao: "Região", conflito: "Conflito", local: "Local", campanha: "Campanha" };
+  const labels = { refugio: "Refúgio", regiao: "Região", conflito: "Conflito", ameaca: "Ameaça", local: "Local", campanha: "Campanha" };
   if (!confirm(`Excluir este ${labels[type] || "item"}? Esta ação não pode ser desfeita.`)) return;
   const ws = await import("./world-state.js");
   switch (type) {
     case "refugio":  ws.deleteRefugio(id);  break;
     case "regiao":   ws.deleteRegiao(id);   break;
     case "conflito": ws.deleteConflito(id); break;
+    case "ameaca":   ws.deleteAmeaca(id);   break;
     case "local":    ws.deleteLocal(id);    break;
     case "campanha": {
       const raw = localStorage.getItem("assimilação_managed_campaigns");
@@ -1019,7 +1047,7 @@ function openMoveToFolderModal(itemId, sheetType) {
     currentItem = list.find(c => c.code === itemId);
   } else {
     const { worldState } = _getWorldState();
-    const prop = sheetType === "refugio" ? "refugios" : sheetType === "regiao" ? "regioes" : sheetType === "conflito" ? "conflitos" : "locais";
+    const prop = sheetType === "refugio" ? "refugios" : sheetType === "regiao" ? "regioes" : sheetType === "conflito" ? "conflitos" : sheetType === "ameaca" ? "ameacas" : "locais";
     currentItem = (worldState[prop] || []).find(i => i.id === itemId);
   }
 

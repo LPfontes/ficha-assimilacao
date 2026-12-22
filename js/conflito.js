@@ -1,4 +1,5 @@
-import { worldState, saveConflito, deleteConflito, createNewConflito, saveAmeacaToDb } from "./world-state.js";
+import { worldState, saveConflito, deleteConflito, createNewConflito, saveAmeacaToDb, saveAmeaca, createNewAmeaca, getAmeacaById } from "./world-state.js";
+import { openAmeacaSheetModal } from "./ameaca.js";
 import { hideAllScreens, goToLanding, esc, setupImageUpload } from "./screen-utils.js";
 import { renderImageFrame, renderAttrDots, renderStatusBadge, renderRefPanelSingle } from "./screen-components.js";
 import { openSelectReferencesModal } from "./modals.js";
@@ -32,6 +33,7 @@ let activeThreatIdxForModal = null;
 let editingActivationState = null; // { idx, ameacaIdx (or null), isAmeaca }
 let _editingAmeacaIdx = null;
 let _pendingAmeacaRollIdx = null;
+let _conflitoActTab = "ativas"; // "ativas" | "historico"
 
 function _renderTriggerBadges(gatilho) {
   const chars = gatilho.toUpperCase().replace(/\s+/g, "").split("");
@@ -143,7 +145,7 @@ function _renderCondicionantes(condicionantes) {
         <input type="text" class="cond-nome conflito-condicionante-nome" value="${esc(nome)}" placeholder="Nome do condicionante...">
         <button type="button" class="btn btn-sm btn-danger btn-remove-cond conflito-condicionante-remove" data-idx="${idx}" title="Remover condicionante">&times;</button>
       </div>
-      <input type="text" class="cond-texto conflito-condicionante-input" value="${esc(texto)}" placeholder="Ex: Ao sofrer dano, ganha +1 Pressão...">
+      <textarea class="cond-texto conflito-condicionante-input" placeholder="Ex: Ao sofrer dano, ganha +1 Pressão...">${esc(texto)}</textarea>
     </div>
   `;
   }).join("");
@@ -231,31 +233,91 @@ function _renderObjetivosSecundarios(objetivosSecundarios) {
   }).join("");
 }
 
-function _renderAmeacas(c) {
-  if (!c.ameacas) c.ameacas = [];
-  if (c.ameacas.length === 0) {
-    return `<div class="world-list-empty">Nenhuma ameaça cadastrada neste conflito.</div>`;
+function _renderConflitoHistoricoAtivacoes(c) {
+  const hist = c.historicoAtivacoes || [];
+  if (hist.length === 0) {
+    return `<div class="world-list-empty">Nenhuma ativação gasta ainda.</div>`;
   }
-  return c.ameacas.map((a, idx) => {
+  const itemsHtml = [...hist].reverse().map(entry => {
+    const badges = [
+      entry.spentS > 0 ? `<span class="conflito-result-badge badge-s"><img src="assets/sucesso.webp" alt="S" class="conflito-symbol-icon">${entry.spentS}</span>` : "",
+      entry.spentA > 0 ? `<span class="conflito-result-badge badge-a"><img src="assets/adaptacao.webp" alt="A" class="conflito-symbol-icon">${entry.spentA}</span>` : "",
+      entry.spentP > 0 ? `<span class="conflito-result-badge badge-p"><img src="assets/pressao.webp" alt="P" class="conflito-symbol-icon">${entry.spentP}</span>` : "",
+    ].filter(Boolean).join("");
+
+    return `
+      <div class="ativacoes-hist-item">
+        <div class="ativacoes-hist-header">
+          <strong class="ativacoes-hist-titulo">${esc(entry.titulo || "Ativação")}</strong>
+          <span class="ativacoes-hist-time">${esc(entry.time || "")}</span>
+        </div>
+        ${badges ? `<div class="ativacoes-hist-badges">${badges}</div>` : ""}
+        ${entry.efeito ? `<div class="ativacoes-hist-efeito">${esc(entry.efeito)}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="ativacoes-hist-toolbar">
+      <button type="button" class="btn btn-sm btn-danger" id="btn-conflito-clear-act-hist">Limpar Histórico</button>
+    </div>
+    ${itemsHtml}
+  `;
+}
+
+function _migrateLegacyAmeacas(c) {
+  if (!c.ameacasIds) c.ameacasIds = [];
+  if (Array.isArray(c.ameacas) && c.ameacas.length > 0) {
+    let migrated = false;
+    c.ameacas.forEach((legacy, idx) => {
+      if (!legacy) return;
+      const newA = createNewAmeaca(legacy.nome || "Ameaça");
+      newA.id = `ameaca_${Date.now()}_${idx}`;
+      newA.descricao = legacy.descricao || "";
+      newA.objetivoTipo = legacy.objetivoTipo || "Principal";
+      newA.d6 = legacy.d6 ?? 1;
+      newA.d10 = legacy.d10 || 0;
+      newA.d12 = legacy.d12 || 0;
+      newA.ativacoes = Array.isArray(legacy.ativacoes) ? legacy.ativacoes : [];
+      newA.rolagens = Array.isArray(legacy.rolagens) ? legacy.rolagens : [];
+      saveAmeaca(newA);
+      if (!c.ameacasIds.includes(newA.id)) {
+        c.ameacasIds.push(newA.id);
+      }
+      migrated = true;
+    });
+    if (migrated) {
+      c.ameacas = [];
+      saveConflito(c);
+    }
+  }
+}
+
+function _renderAmeacas(c) {
+  const ids = c.ameacasIds || [];
+  const linked = ids.map(id => getAmeacaById(id)).filter(Boolean);
+  if (linked.length === 0) {
+    return `<div class="world-list-empty">Nenhuma ameaça vinculada a este conflito.</div>`;
+  }
+  return linked.map((a) => {
     const diceDesc = [
       a.d6 > 0 ? `${a.d6}d6` : '',
       a.d10 > 0 ? `${a.d10}d10` : '',
       a.d12 > 0 ? `${a.d12}d12` : ''
     ].filter(Boolean).join(" + ") || "Sem dados";
 
-    const badgeColor = a.objetivoTipo === "Principal" ? "var(--color-rust)" : (a.objetivoTipo === "Secundário" ? "var(--color-gold-glow)" : "rgba(255,255,255,0.15)");
     const badgeText = a.objetivoTipo || "Principal";
 
     return `
-      <div class="world-list-item conflito-ameaca-card" data-idx="${idx}">
+      <div class="world-list-item conflito-ameaca-card" data-ameaca-id="${esc(a.id)}">
         <div class="conflito-ameaca-title-row">
           <div class="conflito-ameaca-info">
             <strong class="conflito-ameaca-title">${esc(a.nome)}</strong>
-            <span class="attr-value-badge conflito-ameaca-badge">${badgeText}</span>
+            <span class="attr-value-badge conflito-ameaca-badge">${badgeText} • ${diceDesc}</span>
           </div>
           <div class="conflito-ameaca-actions">
-            <button class="btn btn-sm btn-view-ameaca btn-blue" data-idx="${idx}" title="Abrir Ameaça em Modal">Abrir Ameaça</button>
-            <button class="btn btn-sm btn-danger btn-remove-ameaca" data-idx="${idx}" title="Excluir Ameaça">&times;</button>
+            <button type="button" class="btn btn-sm btn-open-ameaca-modal btn-blue" data-ameaca-id="${esc(a.id)}" title="Abrir ficha da Ameaça em modal">Abrir Ficha</button>
+            <button type="button" class="btn btn-sm btn-danger btn-unlink-ameaca" data-ameaca-id="${esc(a.id)}" title="Desvincular Ameaça do Conflito">&times;</button>
           </div>
         </div>
       </div>
@@ -264,6 +326,7 @@ function _renderAmeacas(c) {
 }
 
 export function loadConflitoSheet(conflito) {
+  _migrateLegacyAmeacas(conflito);
   if (!conflito.objetivosSecundarios) {
     conflito.objetivosSecundarios = [];
     if (conflito.objetivoSecundario) {
@@ -502,7 +565,11 @@ export function renderConflitoSheet() {
               <h3 class="conflito-col3-title">Ativações do Conflito</h3>
               <button type="button" id="btn-open-nova-ativacao-modal" class="btn btn-sm btn-blue conflito-col3-add-btn">+ Ativação</button>
             </div>
-            <div id="conflito-ativacoes-list" class="conflito-ativacoes-list">
+            <div class="ativacoes-tabs-bar">
+              <button type="button" class="ativacoes-tab-btn btn-conflito-act-tab ${_conflitoActTab === 'ativas' ? 'active' : ''}" data-tab="ativas">Ativações (${(c.ativacoes || []).length})</button>
+              <button type="button" class="ativacoes-tab-btn btn-conflito-act-tab ${_conflitoActTab === 'historico' ? 'active' : ''}" data-tab="historico" id="btn-conflito-tab-hist">Histórico (${(c.historicoAtivacoes || []).length})</button>
+            </div>
+            <div id="conflito-ativacoes-list" class="conflito-ativacoes-list ${_conflitoActTab === 'ativas' ? '' : 'hidden'}">
               ${c.ativacoes.length === 0
                 ? `<div class="world-list-empty conflito-empty-box">Nenhuma ativação cadastrada.</div>`
                 : c.ativacoes.map((act, idx) => {
@@ -557,13 +624,19 @@ export function renderConflitoSheet() {
               `;
   }).join("")}
             </div>
+            <div id="conflito-ativacoes-hist-list" class="conflito-ativacoes-list ativacoes-hist-list ${_conflitoActTab === 'historico' ? '' : 'hidden'}">
+              ${_renderConflitoHistoricoAtivacoes(c)}
+            </div>
           </div>
 
           <!-- Bloco 4: Ameaças Ativas -->
           <div class="conflito-col3-section conflito-ameacas-section">
             <div class="conflito-col3-header">
               <h3 class="conflito-col3-title">Ameaças Ativas</h3>
-              <button type="button" class="btn btn-sm btn-blue conflito-col3-add-btn" id="btn-conflito-add-ameaca">+ Ameaça</button>
+              <div class="conflito-ameaca-actions-inline">
+                <button type="button" class="btn btn-sm btn-secondary conflito-col3-add-btn" id="btn-conflito-link-ameaca" title="Vincular ficha de Ameaça existente">+ Vincular</button>
+                <button type="button" class="btn btn-sm btn-blue conflito-col3-add-btn" id="btn-conflito-create-ameaca" title="Criar nova ficha de Ameaça e vincular">+ Nova</button>
+              </div>
             </div>
             <div id="conflito-ameacas-list" class="conflito-ameacas-list">
               ${_renderAmeacas(c)}
@@ -1303,10 +1376,27 @@ function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
     const act = c.ativacoes[idx];
     if (!act) return;
 
+    const spentS = act.investedS || 0;
+    const spentA = act.investedA || 0;
+    const spentP = act.investedP || 0;
+
+    // Registrar no histórico de ativações do conflito
+    if (!c.historicoAtivacoes) c.historicoAtivacoes = [];
+    c.historicoAtivacoes.push({
+      titulo: act.titulo || "Ativação",
+      gatilho: act.gatilho || "",
+      efeito: act.efeito || "",
+      spentS,
+      spentA,
+      spentP,
+      timestamp: Date.now(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    });
+
     // Deduct spent dice permanently on conflict entity
-    c.spentS = (c.spentS || 0) + (act.investedS || 0);
-    c.spentA = (c.spentA || 0) + (act.investedA || 0);
-    c.spentP = (c.spentP || 0) + (act.investedP || 0);
+    c.spentS = (c.spentS || 0) + spentS;
+    c.spentA = (c.spentA || 0) + spentA;
+    c.spentP = (c.spentP || 0) + spentP;
 
     act.investedS = 0;
     act.investedA = 0;
@@ -1339,9 +1429,39 @@ function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
       modalResetBtn?.remove();
     }
 
+    // Atualizar aba/lista de histórico em tempo real
+    const histList = screen.querySelector("#conflito-ativacoes-hist-list");
+    if (histList) histList.innerHTML = _renderConflitoHistoricoAtivacoes(c);
+    const histTabBtn = screen.querySelector("#btn-conflito-tab-hist");
+    if (histTabBtn) histTabBtn.textContent = `Histórico (${c.historicoAtivacoes.length})`;
+    screen.querySelector("#btn-conflito-clear-act-hist")?.addEventListener("click", () => {
+      if (confirm("Limpar o histórico de ativações deste conflito?")) {
+        c.historicoAtivacoes = [];
+        saveConflito(c);
+        renderConflitoSheet();
+      }
+    });
+
     saveConflito(c);
     renderConflitoLastRollCounter();
   }
+
+  screen.querySelectorAll(".btn-conflito-act-tab").forEach(tabBtn => {
+    tabBtn.addEventListener("click", () => {
+      _conflitoActTab = tabBtn.dataset.tab;
+      screen.querySelectorAll(".btn-conflito-act-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === _conflitoActTab));
+      screen.querySelector("#conflito-ativacoes-list")?.classList.toggle("hidden", _conflitoActTab !== "ativas");
+      screen.querySelector("#conflito-ativacoes-hist-list")?.classList.toggle("hidden", _conflitoActTab !== "historico");
+    });
+  });
+
+  screen.querySelector("#btn-conflito-clear-act-hist")?.addEventListener("click", () => {
+    if (confirm("Limpar o histórico de ativações deste conflito?")) {
+      c.historicoAtivacoes = [];
+      saveConflito(c);
+      renderConflitoSheet();
+    }
+  });
 
   screen.querySelectorAll(".btn-reset-ativacao").forEach(btn => {
     btn.addEventListener("click", () => _resetAtivacao(parseInt(btn.dataset.idx)));
@@ -1446,6 +1566,47 @@ function _attachListeners(c, openAtivacaoIdx = null, openAmeacaIdx = null) {
       const idx = parseInt(btn.dataset.idx);
       if (confirm("Remover este condicionante?")) {
         c.condicionantes.splice(idx, 1);
+        saveConflito(c);
+        renderConflitoSheet();
+      }
+    });
+  });
+
+  // --- CONTROLES DE AMEAÇAS (REFERÊNCIAS + MODAL) ---
+  screen.querySelector("#btn-conflito-link-ameaca")?.addEventListener("click", () => {
+    openSelectReferencesModal("Ameaças", "ameacas", c.ameacasIds || [], (selectedIds) => {
+      c.ameacasIds = selectedIds;
+      saveConflito(c);
+      renderConflitoSheet();
+    });
+  });
+
+  screen.querySelector("#btn-conflito-create-ameaca")?.addEventListener("click", () => {
+    const nova = createNewAmeaca("Nova Ameaça");
+    saveAmeaca(nova);
+    if (!c.ameacasIds) c.ameacasIds = [];
+    if (!c.ameacasIds.includes(nova.id)) c.ameacasIds.push(nova.id);
+    saveConflito(c);
+    renderConflitoSheet();
+    openAmeacaSheetModal(nova, () => renderConflitoSheet());
+  });
+
+  screen.querySelectorAll(".btn-open-ameaca-modal").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const ameaca = getAmeacaById(btn.dataset.ameacaId);
+      if (ameaca) {
+        openAmeacaSheetModal(ameaca, () => renderConflitoSheet());
+      }
+    });
+  });
+
+  screen.querySelectorAll(".btn-unlink-ameaca").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.ameacaId;
+      if (confirm("Desvincular esta ameaça do conflito? (A ficha da ameaça continuará salva)")) {
+        c.ameacasIds = (c.ameacasIds || []).filter(aid => aid !== id);
         saveConflito(c);
         renderConflitoSheet();
       }
@@ -2561,6 +2722,7 @@ export function renderConflitoLastRollCounter() {
 
 // Escuta evento global de rolagem finalizada para registrar no histórico do conflito atual
 document.addEventListener("roll-added", (e) => {
+  if (window._pendingAmeacaModalRoll) return;
   if (worldState.sheetMode === "conflito" && worldState.currentConflito) {
     const c = worldState.currentConflito;
 
