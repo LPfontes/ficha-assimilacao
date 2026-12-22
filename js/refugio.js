@@ -338,15 +338,19 @@ export function renderRefugioSheet() {
       <div class="refugio-screen-grid">
         <!-- Coluna da Esquerda (Foto & Identificação) -->
         <div class="ref-area-left">
-          <!-- Título/Nome -->
-          <div class="refugio-title-input-card">
-            <input type="text" id="refugio-nome" value="${esc(r.nome)}" placeholder="Título do Refúgio">
+          <div class="ref-left-identity">
+            <!-- Título/Nome -->
+            <div class="refugio-title-input-card">
+              <input type="text" id="refugio-nome" value="${esc(r.nome)}" placeholder="Título do Refúgio">
+            </div>
+            <div class="refugio-tag-card">REFÚGIO</div>
+            ${renderImageFrame(r, "refugio")}
           </div>
-          <div class="refugio-tag-card">REFÚGIO</div>
-          ${renderImageFrame(r, "refugio")}
-          ${renderRefPanelSingle("Região", "refugio-ref-regiao", r.regiaoId, "regioes")}
-          ${renderRefPanelSingle("Local", "refugio-ref-local", r.localId, "locais")}
+          <div class="ref-left-refs">
+            ${renderRefPanelSingle("Região", "refugio-ref-regiao", r.regiaoId, "regioes")}
+            ${renderRefPanelSingle("Local", "refugio-ref-local", r.localId, "locais")}
           </div>
+        </div>
 
         <!-- Coluna do Meio (Título, Atributos, Recursos) -->
         <div class="ref-area-middle">
@@ -371,7 +375,11 @@ export function renderRefugioSheet() {
             <div class="refugio-attr-card" title="Primeiro valor é o número total atual de recursos estocados (soma dos recursos abaixo) e o segundo é o máximo que o refúgio comporta. Todo excedente se perde.">
               <span class="refugio-attr-label">Reservas</span>
               <div class="refugio-attr-split-container">
-                <span id="refugio-reservas" class="refugio-qty-span readonly" style="padding: 0 8px;">${r.reservas || 0}</span>
+                <div class="refugio-qty-controls">
+                  <button type="button" class="btn-ref-qty-dec" data-target="reservas">-</button>
+                  <span id="refugio-reservas" class="refugio-qty-span">${r.reservas || 0}</span>
+                  <button type="button" class="btn-ref-qty-inc" data-target="reservas">+</button>
+                </div>
                 <span class="refugio-attr-split-divider">/</span>
                 <div class="refugio-qty-controls">
                   <button type="button" class="btn-ref-qty-dec" data-target="reservasMax">-</button>
@@ -416,6 +424,7 @@ export function renderRefugioSheet() {
               <span class="refugio-attr-level-desc" id="desc-refugio-beligerancia" style="display:block; text-align:center; font-size:var(--font-size-md); color:rgba(255,255,255,0.5); font-family:var(--font-heading); text-transform:uppercase; font-weight:600; letter-spacing:0.3px;">${getLevelLabel(r.beligerancia || 0, BELIGERANCIA_LABELS)}</span>
             </div>
           </div>
+          <div class="refugio-resources-themed">
           <div class="refugio-resource-theme-col">   
               <div class="refugio-theme-header">Sobrevivência</div>
                 <div class="refugio-resources-row">
@@ -507,36 +516,28 @@ export function renderRefugioSheet() {
                 </div>
               </div>
           </div>
-        </div>
-
-        <!-- Coluna da Direita (Descrição, Anotações, Crises) -->
-        <div class="ref-area-right">
-          <!-- Descrição -->
-          <div class="refugio-textarea-card">
-            <label>Descrição</label>
-            <textarea id="refugio-descricao" placeholder="Descreva o refúgio...">${esc(r.descricao)}</textarea>
-          </div>
-
-          <!-- Anotações -->
-          <div class="refugio-textarea-card">
-            <label>Anotações</label>
-            <textarea id="refugio-notas" placeholder="Notas da sessão...">${esc(r.notas)}</textarea>
-          </div>
-
-          <!-- Crises -->
-          <div class="refugio-crises-card">
-            <div class="refugio-crises-header">
-              <h4>Crises Ativas</h4>
-              <button class="btn btn-sm" id="btn-add-crise">+ Crise</button>
-            </div>
-            <div class="world-list-items" id="refugio-crises-list">
-              ${_renderCrises(r.crises)}
-            </div>
           </div>
         </div>
 
-        <!-- Parte Inferior (Construções - Ocupa Coluna 1 & 2 no Desktop) -->
+        <!-- Parte Inferior (Descrição e Anotações - Colunas 1 e 2) -->
         <div class="ref-area-bottom">
+          <div class="refugio-bottom-notes-row">
+            <!-- Descrição -->
+            <div class="refugio-textarea-card">
+              <label>Descrição</label>
+              <textarea id="refugio-descricao" placeholder="Descreva o refúgio...">${esc(r.descricao)}</textarea>
+            </div>
+
+            <!-- Anotações -->
+            <div class="refugio-textarea-card">
+              <label>Anotações</label>
+              <textarea id="refugio-notas" placeholder="Notas da sessão...">${esc(r.notas)}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Construções (Coluna 3 - Topo) -->
+        <div class="ref-area-buildings">
           <div class="refugio-buildings-card">
             <div class="refugio-buildings-header">
               <h4>Construções</h4>
@@ -544,6 +545,19 @@ export function renderRefugioSheet() {
             </div>
             <div class="refugio-buildings-list" id="refugio-buildings-list">
               <!-- Inserido dinamicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Crises (Coluna 3 - Base) -->
+        <div class="ref-area-right">
+          <div class="refugio-crises-card">
+            <div class="refugio-crises-header">
+              <h4>Crises Ativas</h4>
+              <button class="btn btn-sm" id="btn-add-crise">+ Crise</button>
+            </div>
+            <div class="world-list-items" id="refugio-crises-list">
+              ${_renderCrises(r.crises)}
             </div>
           </div>
         </div>
@@ -555,6 +569,96 @@ export function renderRefugioSheet() {
   _renderBuildings(screen, r);
 }
 
+function _openBuildingModal(screen, r, idx) {
+  const c = r.construcoes?.[idx];
+  if (!c) return;
+
+  let modal = document.getElementById("refugio-building-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "refugio-building-modal";
+    modal.className = "conflito-modal hidden";
+    modal.style.zIndex = "1250";
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="conflito-modal-content card-glass marco-modal-content">
+      <div class="conflito-modal-header">
+        <h4 class="conflito-modal-title">${esc(c.nome || "Construção")}</h4>
+        <button type="button" class="btn-close-modal" id="btn-close-building-modal">&times;</button>
+      </div>
+      <div class="conflito-modal-body marco-modal-body">
+        <div style="display:flex; gap:10px; align-items:flex-end;">
+          <div class="conflito-form-group" style="flex:1; margin:0;">
+            <label class="ws-label" for="building-modal-nome">Nome da Construção</label>
+            <input type="text" id="building-modal-nome" class="building-nome marco-modal-input" value="${esc(c.nome || "")}" placeholder="Nome da Construção">
+          </div>
+          <div class="conflito-form-group" style="margin:0;">
+            <label class="ws-label" for="building-modal-obra-atual">Obra (Atual / Total)</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" id="building-modal-obra-atual" class="building-obra-atual marco-modal-input" value="${c.obraAtual ?? 0}" min="0" max="999" style="width:64px; text-align:center;">
+              <span style="color:var(--text-muted); font-weight:bold;">/</span>
+              <input type="number" id="building-modal-nivel" class="building-nivel marco-modal-input" value="${c.nivel || 10}" min="1" max="999" style="width:64px; text-align:center;">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <div class="conflito-form-group" style="flex:1; margin:0;">
+            <label class="ws-label" for="building-modal-consumo" style="color:#ef4444;">Consome</label>
+            <input type="text" id="building-modal-consumo" class="building-consumo marco-modal-input" value="${esc(c.consumo || "")}" placeholder="Ex: Plantas 1" style="border-color:rgba(239,68,68,0.3); color:#ffb0b0;">
+          </div>
+          <div class="conflito-form-group" style="flex:1; margin:0;">
+            <label class="ws-label" for="building-modal-producao" style="color:#00ff66;">Produz</label>
+            <input type="text" id="building-modal-producao" class="building-producao marco-modal-input" value="${esc(c.producao || "")}" placeholder="Ex: Medicamentos 1" style="border-color:rgba(0,255,102,0.3); color:#a0ffa0;">
+          </div>
+        </div>
+
+        <div class="conflito-form-group" style="margin:0;">
+          <label class="ws-label" for="building-modal-desc">Efeito / Requisitos da Obra</label>
+          <textarea id="building-modal-desc" class="building-desc ws-textarea marco-modal-textarea" placeholder="Efeito / Requisitos da obra...">${esc(c.descricao || "")}</textarea>
+        </div>
+      </div>
+      <div class="conflito-modal-footer">
+        <button type="button" class="btn btn-sm btn-blue" id="btn-done-building-modal">Concluir</button>
+      </div>
+    </div>
+  `;
+
+  const closeModal = () => {
+    modal.classList.add("hidden");
+    _renderBuildings(screen, r);
+  };
+
+  const sync = () => {
+    c.nome = modal.querySelector("#building-modal-nome").value;
+    c.obraAtual = Math.max(0, parseInt(modal.querySelector("#building-modal-obra-atual").value, 10) || 0);
+    c.nivel = parseInt(modal.querySelector("#building-modal-nivel").value, 10) || 0;
+    c.consumo = modal.querySelector("#building-modal-consumo").value;
+    c.producao = modal.querySelector("#building-modal-producao").value;
+    c.descricao = modal.querySelector("#building-modal-desc").value;
+    const titleEl = modal.querySelector(".conflito-modal-title");
+    if (titleEl) titleEl.textContent = c.nome || "Construção";
+    saveRefugio(r);
+    _renderBuildings(screen, r);
+  };
+
+  modal.querySelector("#building-modal-nome")?.addEventListener("input", sync);
+  modal.querySelector("#building-modal-obra-atual")?.addEventListener("input", sync);
+  modal.querySelector("#building-modal-nivel")?.addEventListener("input", sync);
+  modal.querySelector("#building-modal-consumo")?.addEventListener("input", sync);
+  modal.querySelector("#building-modal-producao")?.addEventListener("input", sync);
+  modal.querySelector("#building-modal-desc")?.addEventListener("input", sync);
+
+  modal.querySelector("#btn-close-building-modal")?.addEventListener("click", closeModal);
+  modal.querySelector("#btn-done-building-modal")?.addEventListener("click", closeModal);
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+  modal.classList.remove("hidden");
+  modal.querySelector("#building-modal-nome")?.focus();
+}
+
 function _renderBuildings(screen, r) {
   const list = screen.querySelector("#refugio-buildings-list");
   if (!list) return;
@@ -563,39 +667,31 @@ function _renderBuildings(screen, r) {
     return;
   }
   list.innerHTML = r.construcoes.map((c, i) => `
-    <div class="refugio-building-item" data-building-idx="${i}">
-      <div class="refugio-building-top-row">
-        <input type="text" class="refugio-building-name-input building-nome" value="${esc(c.nome)}" placeholder="Nome da Construção">
-        <div class="refugio-building-level-wrapper">
-          <span class="refugio-building-level-label">Obra</span>
-          <input type="number" class="refugio-building-level-input building-nivel" value="${c.nivel || 10}" min="1" max="999">
+    <div class="refugio-building-item marco-card-compact" data-building-idx="${i}" title="Clique para editar esta construção">
+      <div class="marco-card-info">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <strong class="marco-card-title">${esc(c.nome || "Construção sem nome")}</strong>
+          <span class="attr-value-badge" style="font-size:10px; padding:1px 6px; white-space:nowrap;">Obra ${c.obraAtual ?? 0}/${c.nivel || 10}</span>
         </div>
-        <button class="refugio-building-remove-btn btn-remove-building" title="Remover">&times;</button>
+        ${(c.consumo || c.producao) ? `
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;">
+            ${c.consumo ? `<span style="font-size:11px; color:#ffb0b0; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); padding:1px 6px; border-radius:3px;">Consome: ${esc(c.consumo)}</span>` : ""}
+            ${c.producao ? `<span style="font-size:11px; color:#a0ffa0; background:rgba(0,255,102,0.08); border:1px solid rgba(0,255,102,0.2); padding:1px 6px; border-radius:3px;">Produz: ${esc(c.producao)}</span>` : ""}
+          </div>
+        ` : ""}
+        ${c.descricao ? `<span class="marco-card-desc-preview">${esc(c.descricao)}</span>` : `<span class="marco-card-desc-preview muted">Sem descrição...</span>`}
       </div>
-      
-      <!-- Linha de Fluxo de Recursos (Consome / Produz) -->
-      <div style="display:flex; gap:10px; margin: 4px 0 6px 0;">
-        <div style="flex:1; display:flex; align-items:center; gap:6px; background:rgba(239,68,68,0.04); border:1px solid rgba(239,68,68,0.15); padding:3px 8px; border-radius:4px;">
-          <span style="font-size: var(--font-size-xs); color:#ef4444; text-transform:uppercase; font-weight:bold; letter-spacing:0.5px; user-select:none;">Consome</span>
-          <input type="text" class="building-consumo" value="${esc(c.consumo || '')}" placeholder="Ex: Plantas 1" style="background:transparent; border:none; color:#ffb0b0; font-size: var(--font-size-xs); width:100%; outline:none;">
-        </div>
-        <div style="flex:1; display:flex; align-items:center; gap:6px; background:rgba(0,255,102,0.04); border:1px solid rgba(0,255,102,0.15); padding:3px 8px; border-radius:4px;">
-          <span style="font-size: var(--font-size-xs); color:#00ff66; text-transform:uppercase; font-weight:bold; letter-spacing:0.5px; user-select:none;">Produz</span>
-          <input type="text" class="building-producao" value="${esc(c.producao || '')}" placeholder="Ex: Medicamentos 1" style="background:transparent; border:none; color:#a0ffa0; font-size: var(--font-size-xs); width:100%; outline:none;">
-        </div>
-      </div>
-
-      <textarea class="refugio-building-desc-textarea building-desc" placeholder="Efeito / Requisitos da obra..." rows="2">${esc(c.descricao || "")}</textarea>
+      <button type="button" class="refugio-building-remove-btn btn-remove-building" title="Remover">&times;</button>
     </div>
   `).join("");
 
   list.querySelectorAll(".refugio-building-item").forEach((item, i) => {
-    item.querySelector(".building-nome")?.addEventListener("input", e => { r.construcoes[i].nome = e.target.value; saveRefugio(r); });
-    item.querySelector(".building-nivel")?.addEventListener("input", e => { r.construcoes[i].nivel = parseInt(e.target.value) || 0; saveRefugio(r); });
-    item.querySelector(".building-consumo")?.addEventListener("input", e => { r.construcoes[i].consumo = e.target.value; saveRefugio(r); });
-    item.querySelector(".building-producao")?.addEventListener("input", e => { r.construcoes[i].producao = e.target.value; saveRefugio(r); });
-    item.querySelector(".building-desc")?.addEventListener("input", e => { r.construcoes[i].descricao = e.target.value; saveRefugio(r); });
-    item.querySelector(".btn-remove-building")?.addEventListener("click", () => {
+    item.addEventListener("click", (e) => {
+      if (e.target.closest(".btn-remove-building")) return;
+      _openBuildingModal(screen, r, i);
+    });
+    item.querySelector(".btn-remove-building")?.addEventListener("click", (e) => {
+      e.stopPropagation();
       if (confirm(`Remover a construção "${r.construcoes[i].nome || 'Sem nome'}"?`)) {
         r.construcoes.splice(i, 1);
         saveRefugio(r);
@@ -605,21 +701,105 @@ function _renderBuildings(screen, r) {
   });
 }
 
+function _openCriseModal(r, idx) {
+  const c = r.crises?.[idx];
+  if (!c) return;
+
+  let modal = document.getElementById("refugio-crise-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "refugio-crise-modal";
+    modal.className = "conflito-modal hidden";
+    modal.style.zIndex = "1250";
+    document.body.appendChild(modal);
+  }
+
+  const refreshList = () => {
+    const list = getScreen()?.querySelector("#refugio-crises-list");
+    if (list) {
+      list.innerHTML = _renderCrises(r.crises);
+      _attachCriseListeners(r);
+    }
+  };
+
+  modal.innerHTML = `
+    <div class="conflito-modal-content card-glass marco-modal-content">
+      <div class="conflito-modal-header">
+        <h4 class="conflito-modal-title">${esc(c.nome || "Crise Ativa")}</h4>
+        <button type="button" class="btn-close-modal" id="btn-close-crise-modal">&times;</button>
+      </div>
+      <div class="conflito-modal-body marco-modal-body">
+        <div class="conflito-form-group" style="margin:0;">
+          <label class="ws-label" for="crise-modal-nome">Nome da Crise</label>
+          <input type="text" id="crise-modal-nome" class="crise-nome marco-modal-input" value="${esc(c.nome || "")}" placeholder="Nome da Crise">
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div class="conflito-form-group" style="width:110px; margin:0;">
+            <label class="ws-label" for="crise-modal-grau">Grau (0-10)</label>
+            <input type="number" id="crise-modal-grau" class="crise-grau marco-modal-input" value="${c.grau ?? 1}" min="0" max="10" style="text-align:center;">
+          </div>
+          <div class="conflito-form-group" style="flex:1; margin:0;">
+            <label class="ws-label" for="crise-modal-status">Status</label>
+            <select id="crise-modal-status" class="crise-status marco-modal-input">
+              ${CRISE_STATUS.map(s => `<option value="${s}" ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="conflito-form-group" style="margin:0;">
+          <label class="ws-label" for="crise-modal-desc">Descrição da Crise</label>
+          <textarea id="crise-modal-desc" class="crise-desc ws-textarea marco-modal-textarea" placeholder="Descrição da crise...">${esc(c.descricao || "")}</textarea>
+        </div>
+      </div>
+      <div class="conflito-modal-footer">
+        <button type="button" class="btn btn-sm btn-blue" id="btn-done-crise-modal">Concluir</button>
+      </div>
+    </div>
+  `;
+
+  const sync = () => {
+    c.nome = modal.querySelector("#crise-modal-nome").value;
+    c.grau = Math.max(0, Math.min(10, parseInt(modal.querySelector("#crise-modal-grau").value, 10) || 0));
+    c.status = modal.querySelector("#crise-modal-status").value;
+    c.descricao = modal.querySelector("#crise-modal-desc").value;
+    const titleEl = modal.querySelector(".conflito-modal-title");
+    if (titleEl) titleEl.textContent = c.nome || "Crise Ativa";
+    saveRefugio(r);
+    refreshList();
+  };
+
+  const closeModal = () => {
+    modal.classList.add("hidden");
+    refreshList();
+  };
+
+  modal.querySelector("#crise-modal-nome")?.addEventListener("input", sync);
+  modal.querySelector("#crise-modal-grau")?.addEventListener("input", sync);
+  modal.querySelector("#crise-modal-status")?.addEventListener("change", sync);
+  modal.querySelector("#crise-modal-desc")?.addEventListener("input", sync);
+
+  modal.querySelector("#btn-close-crise-modal")?.addEventListener("click", closeModal);
+  modal.querySelector("#btn-done-crise-modal")?.addEventListener("click", closeModal);
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+  modal.classList.remove("hidden");
+  modal.querySelector("#crise-modal-nome")?.focus();
+}
+
 function _renderCrises(crises) {
   if (!crises || crises.length === 0) return renderCrudListEmpty("Nenhuma crise ativa.");
   return crises.map((c, i) => `
-    <div class="world-list-item" data-crise-idx="${i}">
-      <div class="item-fields">
-        <div class="item-inline-row">
-          <input type="text" class="crise-nome" value="${esc(c.nome)}" placeholder="Nome da Crise" style="flex:2;">
-          <input type="number" class="crise-grau grau-input" value="${c.grau}" min="0" max="10" title="Grau (0-10)">
-          <select class="crise-status">
-            ${CRISE_STATUS.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
+    <div class="world-list-item marco-card-compact" data-crise-idx="${i}" title="Clique para editar esta crise">
+      <div class="marco-card-info">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <strong class="marco-card-title">${esc(c.nome || "Crise sem nome")}</strong>
+          <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;">
+            <span class="attr-value-badge" style="font-size:10px; padding:1px 6px;">Grau ${c.grau ?? 1}</span>
+            <span class="attr-value-badge" style="font-size:10px; padding:1px 6px;">${esc(c.status || "Ativo")}</span>
+          </div>
         </div>
-        <textarea class="crise-desc" placeholder="Descrição da crise...">${esc(c.descricao)}</textarea>
+        ${c.descricao ? `<span class="marco-card-desc-preview">${esc(c.descricao)}</span>` : `<span class="marco-card-desc-preview muted">Sem descrição...</span>`}
       </div>
-      <button class="btn-remove-world-item" data-crise-idx="${i}" title="Remover Crise">&times;</button>
+      <button type="button" class="btn-remove-world-item" data-crise-idx="${i}" title="Remover Crise">&times;</button>
     </div>
   `).join("");
 }
@@ -779,14 +959,18 @@ function _attachCriseListeners(r) {
   const list = getScreen().querySelector("#refugio-crises-list");
   if (!list) return;
   list.querySelectorAll(".world-list-item").forEach((item, i) => {
-    item.querySelector(".crise-nome")?.addEventListener("input", e => { r.crises[i].nome = e.target.value; saveRefugio(r); });
-    item.querySelector(".crise-grau")?.addEventListener("input", e => { r.crises[i].grau = parseInt(e.target.value) || 0; saveRefugio(r); });
-    item.querySelector(".crise-status")?.addEventListener("change", e => { r.crises[i].status = e.target.value; saveRefugio(r); });
-    item.querySelector(".crise-desc")?.addEventListener("input", e => { r.crises[i].descricao = e.target.value; saveRefugio(r); });
-    item.querySelector(".btn-remove-world-item")?.addEventListener("click", () => {
-      r.crises.splice(i, 1); saveRefugio(r);
-      list.innerHTML = _renderCrises(r.crises);
-      _attachCriseListeners(r);
+    item.addEventListener("click", (e) => {
+      if (e.target.closest(".btn-remove-world-item")) return;
+      _openCriseModal(r, i);
+    });
+    item.querySelector(".btn-remove-world-item")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (confirm(`Remover a crise "${r.crises[i].nome || 'Sem nome'}"?`)) {
+        r.crises.splice(i, 1);
+        saveRefugio(r);
+        list.innerHTML = _renderCrises(r.crises);
+        _attachCriseListeners(r);
+      }
     });
   });
 }

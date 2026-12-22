@@ -2421,7 +2421,7 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
   el.modalContainer.classList.remove("hidden");
   
   // Importar o worldState e helpers dinamicamente
-  const { worldState, deleteRefugio, deleteRegiao, deleteConflito, deleteLocal, loadAllWorldData } = await import("./world-state.js");
+  const { worldState, deleteRefugio, deleteRegiao, deleteConflito, deleteLocal, deleteAmeaca, loadAllWorldData } = await import("./world-state.js");
   
   // Garantir que todos os dados do mundo estejam carregados na memória
   loadAllWorldData();
@@ -2626,6 +2626,22 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
                 <div style="display:flex; gap:6px;">
                   <button class="btn btn-xs btn-export-conflito" data-id="${c.id}" style="padding:2px 6px; font-size: var(--font-size-xs);">📥 Exportar</button>
                   <button class="btn btn-xs btn-danger btn-delete-conflito" data-id="${c.id}" style="padding:2px 6px; font-size: var(--font-size-xs);">❌ Excluir</button>
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+
+        <!-- Ameaças -->
+        <h4 style="font-family:var(--font-heading); margin-bottom:8px; color:#fdba74; font-size:var(--font-size-sm);">Ameaças (${(worldState.ameacas || []).length})</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px; max-height:120px; overflow-y:auto; padding-right:4px;">
+          ${(worldState.ameacas || []).length === 0 ? `<p style="font-size:var(--font-size-xs); color:var(--text-secondary);">Nenhuma ameaça salva.</p>` : 
+            (worldState.ameacas || []).map(a => `
+              <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.02); padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.04);">
+                <span style="font-size:var(--font-size-xs); color:var(--text-primary);">${a.nome}</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-xs btn-export-ameaca" data-id="${a.id}" style="padding:2px 6px; font-size: var(--font-size-xs);">📥 Exportar</button>
+                  <button class="btn btn-xs btn-danger btn-delete-ameaca" data-id="${a.id}" style="padding:2px 6px; font-size: var(--font-size-xs);">❌ Excluir</button>
                 </div>
               </div>
             `).join('')
@@ -2854,7 +2870,7 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
       html = `
         <h4 style="font-family:var(--font-heading); margin-bottom:12px; color:var(--text-primary);">Backup e Importação Completa</h4>
         <p style="font-size:var(--font-size-xs); color:var(--text-secondary); margin-bottom:20px; line-height:1.4;">
-          Exporte absolutamente tudo do seu jogo (todas as fichas de personagens, refúgios, regiões, conflitos, locais e customizações de homebrew) em um único arquivo de backup completo, ou restaure um backup existente.
+          Exporte absolutamente tudo do seu jogo (todas as fichas de personagens, refúgios, regiões, conflitos, ameaças, locais e customizações de homebrew) em um único arquivo de backup completo, ou restaure um backup existente.
         </p>
 
         <!-- Botões de Ação de Backup -->
@@ -2995,6 +3011,7 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
       setupWorldEvents(".btn-export-refugio", ".btn-delete-refugio", "refugios", deleteRefugio, "refugio");
       setupWorldEvents(".btn-export-regiao", ".btn-delete-regiao", "regioes", deleteRegiao, "regiao");
       setupWorldEvents(".btn-export-conflito", ".btn-delete-conflito", "conflitos", deleteConflito, "conflito");
+      setupWorldEvents(".btn-export-ameaca", ".btn-delete-ameaca", "ameacas", deleteAmeaca, "ameaca");
       setupWorldEvents(".btn-export-local", ".btn-delete-local", "locais", deleteLocal, "local");
     }
 
@@ -3320,6 +3337,7 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
           refugios: worldState.refugios,
           regioes: worldState.regioes,
           conflitos: worldState.conflitos,
+          ameacas: worldState.ameacas || [],
           locais: worldState.locais,
           traits: getCustomTraits(),
           mutations: getCustomMutations()
@@ -3382,6 +3400,8 @@ export async function openStorageManagerModal(defaultTab = "fichas") {
               mergeWorld(data.refugios, worldState.refugios, "assimilação_rpg_refugios");
               mergeWorld(data.regioes, worldState.regioes, "assimilação_rpg_regioes");
               mergeWorld(data.conflitos, worldState.conflitos, "assimilação_rpg_conflitos");
+              if (!worldState.ameacas) worldState.ameacas = [];
+              mergeWorld(data.ameacas, worldState.ameacas, "assimilação_rpg_ameacas");
               mergeWorld(data.locais, worldState.locais, "assimilação_rpg_locais");
 
               // Mesclar Homebrew

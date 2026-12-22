@@ -1,10 +1,11 @@
 /* Layout da Ficha de Refúgio Atualizada */
 .refugio-screen-grid {
   display: grid;
-  grid-template-columns: 280px 1.3fr 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: 0.8fr 0.8fr 1fr;
+  grid-template-rows: auto auto auto;
   grid-template-areas:
-    "left middle right"
+    "left middle middle"
+    "bottom bottom buildings"
     "bottom bottom right";
   gap: 10px;
   width: 100%;
@@ -17,6 +18,7 @@
     grid-template-areas:
       "left"
       "middle"
+      "buildings"
       "bottom"
       "right";
   }
@@ -25,13 +27,21 @@
 .ref-area-left {
   grid-area: left;
   display: flex;
-  flex-direction: column;
   gap: 16px;
+}
+
+.ref-left-identity,
+.ref-left-refs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 
 #refugio-image-frame,
-#conflito-image-frame {
+#conflito-image-frame,
+#ameaca-image-frame,
+#ameaca-modal-image-frame {
   background: #f7f5ee !important;
   /* Papel polaroid retrô */
   padding: 12px 12px 36px 12px !important;
@@ -39,7 +49,7 @@
   border: 1px solid rgba(0, 0, 0, 0.15) !important;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(0, 0, 0, 0.03) !important;
   height: 300px !important;
-  width: 100% !important;
+  width: 300px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -50,23 +60,28 @@
 }
 
 #refugio-image-frame:hover,
-#conflito-image-frame:hover {
+#conflito-image-frame:hover,
+#ameaca-image-frame:hover,
+#ameaca-modal-image-frame:hover {
   transform: rotate(0.5deg) scale(1.03);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45) !important;
   border-color: rgba(0, 0, 0, 0.25) !important;
 }
 
 #refugio-image-frame img,
-#conflito-image-frame img {
+#conflito-image-frame img,
+#ameaca-image-frame img,
+#ameaca-modal-image-frame img {
   width: 100% !important;
-  height: 180px !important;
   object-fit: cover !important;
   border: 1px solid rgba(0, 0, 0, 0.1) !important;
   border-radius: 0 !important;
 }
 
 #refugio-image-frame .local-image-placeholder,
-#conflito-image-frame .local-image-placeholder {
+#conflito-image-frame .local-image-placeholder,
+#ameaca-image-frame .local-image-placeholder,
+#ameaca-modal-image-frame .local-image-placeholder {
   height: 300px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -79,21 +94,32 @@
 }
 
 #refugio-image-frame .local-image-placeholder svg,
-#conflito-image-frame .local-image-placeholder svg {
+#conflito-image-frame .local-image-placeholder svg,
+#ameaca-image-frame .local-image-placeholder svg,
+#ameaca-modal-image-frame .local-image-placeholder svg {
   color: #777 !important;
 }
 
 #refugio-image-frame .local-image-overlay,
-#conflito-image-frame .local-image-overlay {
+#conflito-image-frame .local-image-overlay,
+#ameaca-image-frame .local-image-overlay,
+#ameaca-modal-image-frame .local-image-overlay {
   inset: 12px 12px 36px 12px !important;
   border-radius: 0 !important;
 }
 
 .ref-area-middle {
   grid-area: middle;
+  align-items: start;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .ref-area-middle {
+    grid-template-columns: 1fr;
+  }
 }
 
 .ref-area-right {
@@ -103,10 +129,29 @@
   gap: 16px;
 }
 
+.ref-area-buildings {
+  grid-area: buildings;
+  display: flex;
+  flex-direction: column;
+}
+
 .ref-area-bottom {
   grid-area: bottom;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.refugio-bottom-notes-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .refugio-bottom-notes-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Tag REFÚGIO */
@@ -167,25 +212,28 @@
   outline: none;
 }
 
-/* Grade de Atributos */
+/* Grade de Atributos (coluna única, igual a .refugio-resource-theme-col) */
 .refugio-attrs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  display: flex;
+  gap: 8px;
+  width: 100%;
 }
 
 .refugio-attr-card {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.35);
   text-align: center;
-  padding: 8px;
-  min-height: 90px;
+  padding: 8px 12px;
+  min-height: auto;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -195,16 +243,23 @@
 }
 
 .refugio-attr-label {
-  background: rgba(255, 255, 255, 0.02);
+  background: transparent;
   font-family: var(--font-heading);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: 700;
-  text-align: center;
-  padding: 4px;
-  color: var(--text-muted);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  text-align: left;
+  padding: 0;
+  color: var(--text-primary);
+  border-bottom: none;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.refugio-attr-card .refugio-attr-level-desc {
+  width: 100%;
+  text-align: left !important;
+  font-size: var(--font-size-xs) !important;
+  margin-top: -2px;
 }
 
 .refugio-attr-input {
@@ -229,21 +284,6 @@
 
 @media (max-width: 768px) {
   .refugio-resources-themed {
-    grid-template-columns: 1fr;
-  }
-
-  .refugio-attrs-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .refugio-attr-card {
-    min-height: 80px;
-    padding: 6px;
-  }
-}
-
-@media (max-width: 480px) {
-  .refugio-attrs-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -417,9 +457,8 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  margin-top: 20px;
 }
 
 .refugio-buildings-header {
@@ -460,7 +499,7 @@
   padding: 8px 0;
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
 }
 
 

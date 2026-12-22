@@ -993,15 +993,6 @@
                               <input type="text" id="char-name" class="sheet-input-text"
                                 placeholder="Nome do Personagem">
                             </div>
-                            <div class="profile-field">
-                              <label for="char-ocupacao">Ocupação</label>
-                              <input type="text" id="char-ocupacao" class="sheet-input-text"
-                                placeholder="Identidade + Especificidade">
-                            </div>
-                            <div class="profile-field">
-                              <label for="char-generation">Geração</label>
-                              <input type="text" id="char-generation" class="sheet-input-text">
-                            </div>
                           </div>
                           <div class="profile-fields-grid">
                             <div class="profile-row">
@@ -1023,7 +1014,16 @@
                               </div>
                             </div>
 
-                            <div class="profile-row">
+                            <div class="profile-row profile-meta-col">
+                              <div class="profile-field full-width">
+                                <label for="char-ocupacao">Ocupação</label>
+                                <input type="text" id="char-ocupacao" class="sheet-input-text"
+                                  placeholder="Identidade + Especificidade">
+                              </div>
+                              <div class="profile-field full-width">
+                                <label for="char-generation">Geração</label>
+                                <input type="text" id="char-generation" class="sheet-input-text">
+                              </div>
                               <div class="profile-field full-width">
                                 <label for="char-evento">Evento Marcante</label>
                                 <input type="text" id="char-evento" class="sheet-input-text"
@@ -1745,7 +1745,6 @@
   <div id="modal-container" class="modal-overlay hidden">
     <!-- Modal genérico inserido via JS -->
     <div class="modal-content card-glass">
-      <button class="modal-close">&times;</button>
       <div id="modal-body"></div>
     </div>
   </div>

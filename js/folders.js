@@ -99,11 +99,12 @@ export function deleteFolder(folderId) {
   }
 
   // 2. Limpar folderId nas fichas do worldState
-  const worldSheets = ["refugios", "regioes", "conflitos", "locais"];
+  const worldSheets = ["refugios", "regioes", "conflitos", "ameacas", "locais"];
   const worldKeys = {
     refugios: "assimilação_rpg_refugios",
     regioes: "assimilação_rpg_regioes",
     conflitos: "assimilação_rpg_conflitos",
+    ameacas: "assimilação_rpg_ameacas",
     locais: "assimilação_rpg_locais"
   };
 
@@ -248,6 +249,7 @@ export function setItemFolder(itemId, sheetType, folderId) {
     refugio:  { prop: "refugios",  key: "assimilação_rpg_refugios"  },
     regiao:   { prop: "regioes",   key: "assimilação_rpg_regioes"   },
     conflito: { prop: "conflitos", key: "assimilação_rpg_conflitos" },
+    ameaca:   { prop: "ameacas",   key: "assimilação_rpg_ameacas"   },
     local:    { prop: "locais",    key: "assimilação_rpg_locais"    }
   };
 

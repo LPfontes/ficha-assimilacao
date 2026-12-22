@@ -10,7 +10,7 @@ export function renderImageFrame(entity, prefix) {
     ? `<img src="${entity.imagem}" alt="Imagem">`
     : `<div class="local-image-placeholder">${IMAGE_PLACEHOLDER_SVG}<span>Clique para adicionar imagem</span></div>`;
   return `
-    <div class="card-glass" style="padding:0;overflow:hidden;">
+    <div class="card-glass image-frame-card" style="padding:0;overflow:hidden;">
       <div class="local-image-frame" id="${prefix}-image-frame" title="Clique para alterar a imagem" style="border:none;border-radius:0;">
         ${imgContent}
         <div class="local-image-overlay"><span>Alterar Imagem</span></div>
@@ -84,23 +84,21 @@ export function renderRefPanelMulti(label, containerId, ids, stateKey) {
   const available = items.filter(i => !(ids || []).includes(i.id));
   const chips = selected.map(s => `
     <span class="ref-chip">
-      <span>${esc(s.name || s.nome)}</span>
-      <button class="btn-remove-ref" data-refid="${s.id}" data-refcontainer="${containerId}" title="Remover vínculo">&times;</button>
+      <button type="button" class="ref-chip-open-btn" data-refid="${s.id}" data-statekey="${stateKey}" title="Abrir ${esc(s.name || s.nome)}">${esc(s.name || s.nome)}</button>
+      <button type="button" class="btn-remove-ref" data-refid="${s.id}" data-refcontainer="${containerId}" title="Remover vínculo">&times;</button>
     </span>
-  `).join("") || `<span style="font-size: var(--font-size-xs);color:var(--text-muted);">Nenhum vinculado</span>`;
+  `).join("") || `<span class="ref-panel-empty">Nenhum vinculado</span>`;
   
   const addHtml = (available.length > 0 || items.length > 0)
-    ? `<div style="margin-top:8px;">
-         <button class="btn btn-sm btn-secondary btn-open-ref-modal" data-refcontainer="${containerId}" data-reflabel="${esc(label)}" data-statekey="${stateKey}" data-currentids="${(ids||[]).join(',')}">
-           + Adicionar
-         </button>
-       </div>`
+    ? `<button type="button" class="btn btn-sm btn-secondary btn-open-ref-modal btn-blue ref-panel-add-btn" data-refcontainer="${containerId}" data-reflabel="${esc(label)}" data-statekey="${stateKey}" data-currentids="${(ids||[]).join(',')}" title="Vincular ${esc(label)}">+</button>`
     : "";
   return `
-    <div style="margin-bottom:10px;">
-      <p style="font-family:var(--font-heading);font-size:var(--font-size-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">${esc(label)}</p>
+    <div class="ref-panel-group">
+      <div class="ref-panel-header">
+        <label class="ref-panel-label">${esc(label)}</label>
+        ${addHtml}
+      </div>
       <div class="ref-chips-container" id="${containerId}-chips">${chips}</div>
-      ${addHtml}
     </div>
   `;
 }
@@ -268,6 +266,15 @@ if (typeof document !== "undefined" && !window._refChipOpenListenerBound) {
     const refId = btn.dataset.refid;
     const stateKey = btn.dataset.statekey;
     if (!refId || !stateKey) return;
+
+    if (stateKey === "characters") {
+      const { loadCharacter } = await import("./state.js");
+      const { hideAllScreens } = await import("./screen-utils.js");
+      hideAllScreens();
+      document.getElementById("sheet-screen")?.classList.remove("hidden");
+      loadCharacter(refId);
+      return;
+    }
 
     const items = worldState[stateKey] || [];
     const item = items.find(i => i.id === refId);

@@ -847,15 +847,33 @@ function importCharacterFromFile(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(evt) {
+  reader.onload = async function(evt) {
     try {
-      const charObj = JSON.parse(evt.target.result);
-      if (!charObj.id || !charObj.name) { alert("Ficha inválida!"); return; }
-      charObj.id = "char_" + Date.now();
-      if (!charObj.folderId && state.pendingFolderId) {
-        charObj.folderId = state.pendingFolderId;
+      const obj = JSON.parse(evt.target.result);
+      if (!obj || typeof obj !== "object") { alert("Ficha inválida!"); return; }
+
+      // Importação de fichas de mundo (Refúgio, Região, Conflito, Ameaça, Local)
+      const worldType = obj.tipo || obj._sheetType;
+      if (["refugio", "regiao", "conflito", "ameaca", "local"].includes(worldType) && obj.nome) {
+        const ws = await import("./world-state.js");
+        obj.id = `${worldType}_${Date.now()}`;
+        if (!obj.folderId && state.pendingFolderId) obj.folderId = state.pendingFolderId;
+        if (worldType === "refugio") ws.saveRefugio(obj);
+        else if (worldType === "regiao") ws.saveRegiao(obj);
+        else if (worldType === "conflito") ws.saveConflito(obj);
+        else if (worldType === "ameaca") ws.saveAmeaca(obj);
+        else if (worldType === "local") ws.saveLocal(obj);
+        renderCharactersList();
+        alert(`Ficha "${obj.nome}" importada com sucesso!`);
+        return;
       }
-      state.characters.push(charObj);
+
+      if (!obj.id || !obj.name) { alert("Ficha inválida!"); return; }
+      obj.id = "char_" + Date.now();
+      if (!obj.folderId && state.pendingFolderId) {
+        obj.folderId = state.pendingFolderId;
+      }
+      state.characters.push(obj);
       localStorage.setItem("assimilação_rpg_characters", JSON.stringify(state.characters));
       loadCharactersFromStorage();
       updateCharSelector();

@@ -208,8 +208,49 @@
 }
 
 #regiao-screen .world-sheet-body {
-  grid-template-columns: 1.5fr 0.6fr 0.6fr;
-  gap: 10px;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 14px;
+  align-items: start;
+}
+
+#regiao-screen .profile-card {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#regiao-screen .profile-card-top-row.has-three-cols {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+#regiao-screen .regiao-fields-stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+}
+
+#regiao-screen .regiao-marcos-card {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+#regiao-screen .regiao-notas-card {
+  grid-row: 2;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  #regiao-screen .world-sheet-body {
+    grid-template-columns: 1fr;
+  }
+  #regiao-screen .profile-card,
+  #regiao-screen .regiao-marcos-card,
+  #regiao-screen .regiao-notas-card {
+    grid-column: auto;
+    grid-row: auto;
+  }
 }
 
 #conflito-screen .world-sheet-body {
@@ -1026,7 +1067,6 @@
 .ref-panel-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -1057,16 +1097,15 @@
 }
 
 .conflito-refs-top-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
   gap: 10px;
   align-items: start;
   width: 100%;
+  padding: 10px;
 }
 
 .conflito-refs-top-fields {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   align-items: start;
 }
@@ -1551,7 +1590,7 @@
 
 .refugio-resources-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr;
   gap: 6px;
 }
 
