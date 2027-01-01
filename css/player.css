@@ -340,17 +340,22 @@
 }
 
 @media (max-width: 600px) {
-  .mini-player .player-btn-expand {
+  .mini-player {
+    min-width: 0;
+    max-width: calc(100vw - 140px);
+  }
+
+  .mini-player .player-row2 {
     display: none;
   }
 
   .mini-player .player-track-name {
-    max-width: 80px;
+    max-width: 72px;
   }
 
   .mini-player .player-track-art {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .mini-player .player-track-art svg {
@@ -359,8 +364,8 @@
   }
 
   .mini-player .player-btn-play {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
   }
 
   .mini-player .player-btn-play svg {

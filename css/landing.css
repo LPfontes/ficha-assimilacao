@@ -761,27 +761,6 @@
 
 /* ==================== Mobile Responsive Adjustments ==================== */
 @media (max-width: 600px) {
-
-  /* Show mobile menu button */
-  .btn-mobile-menu {
-    display: block;
-  }
-
-  /* Header layout */
-  .main-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding: 8px 12px;
-  }
-
-  .header-controls {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-
   .landing-tabs {
     gap: 6px;
     padding: 6px;

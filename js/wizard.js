@@ -45,6 +45,9 @@ export function startWizard() {
 export function showWizardStep(step) {
   logger.info(`Wizard: Transição para o Passo ${step}.`);
   state.wizardData.step = step;
+
+  const mobileLabel = document.getElementById("wiz-step-label-mobile");
+  if (mobileLabel) mobileLabel.textContent = `Passo ${step} de 9`;
   
   document.querySelectorAll(".step-indicator").forEach(indicator => {
     const s = parseInt(indicator.getAttribute("data-step"));

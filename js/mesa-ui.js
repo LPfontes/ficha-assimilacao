@@ -287,6 +287,22 @@ export function initMesaUI() {
     if (e.target === roomModal) closeRoomModal();
   });
 
+  // Abas mobile da Mesa de Jogo (Mapa | Fichas | Rolagens | Chat)
+  const tableMobileTabs = document.getElementById("table-mobile-tabs");
+  const tableMainArea = document.getElementById("table-main-area");
+  if (tableMobileTabs && tableMainArea) {
+    tableMobileTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".table-mobile-tab");
+      if (!btn) return;
+      const panel = btn.dataset.panel;
+      if (!panel) return;
+      tableMainArea.dataset.mobileTab = panel;
+      tableMobileTabs.querySelectorAll(".table-mobile-tab").forEach(tab => {
+        tab.classList.toggle("active", tab === btn);
+      });
+    });
+  }
+
   // Delegação de eventos para botões de salas gerenciadas
   document.getElementById("managed-rooms-list")?.addEventListener("click", (e) => {
     const joinBtn = e.target.closest(".btn-managed-join");

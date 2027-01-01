@@ -67,12 +67,35 @@ export function initLandingScreen() {
 
   // Configurar escutadores para as abas de filtro
   const tabsContainer = document.getElementById("landing-tabs");
+  const landingTabsBackdrop = document.getElementById("landing-tabs-backdrop");
+  const btnToggleLandingTabs = document.getElementById("btn-toggle-landing-tabs");
+  const btnCloseLandingTabs = document.getElementById("btn-close-landing-tabs");
+  const landingTabsCurrentLabel = document.getElementById("landing-tabs-current-label");
+
+  const setLandingTabsOpen = (open) => {
+    if (tabsContainer) tabsContainer.classList.toggle("open", open);
+    if (landingTabsBackdrop) landingTabsBackdrop.classList.toggle("open", open);
+    if (btnToggleLandingTabs) btnToggleLandingTabs.setAttribute("aria-expanded", String(open));
+  };
+
+  btnToggleLandingTabs?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = tabsContainer?.classList.contains("open");
+    setLandingTabsOpen(!isOpen);
+  });
+  btnCloseLandingTabs?.addEventListener("click", () => setLandingTabsOpen(false));
+  landingTabsBackdrop?.addEventListener("click", () => setLandingTabsOpen(false));
+
   if (tabsContainer) {
     tabsContainer.querySelectorAll(".landing-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         tabsContainer.querySelectorAll(".landing-tab").forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
         activeFilterTab = tab.dataset.tab;
+        if (landingTabsCurrentLabel) {
+          landingTabsCurrentLabel.textContent = tab.textContent.trim();
+        }
+        setLandingTabsOpen(false);
         renderCharactersList();
       });
     });

@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Assimilação RPG - Gerenciador de Fichas</title>
   <link rel="icon" type="image/webp" href="assets/logoAssimilacao.webp">
   <link rel="apple-touch-icon" href="assets/logoAssimilacao.webp">
@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/world-sheets.css">
   <link rel="stylesheet" href="css/mesa.css">
   <link rel="stylesheet" href="css/campaign.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 
 <body>
@@ -104,11 +105,13 @@
       </div>
     </div>
 
-    <button id="btn-mobile-menu" type="button" class="btn-mobile-menu" title="Abrir Menu">
+    <button id="btn-mobile-menu" type="button" class="btn-mobile-menu" title="Abrir Menu" aria-label="Abrir Menu">
       <span class="menu-bar"></span>
       <span class="menu-bar"></span>
       <span class="menu-bar"></span>
     </button>
+
+    <div id="mobile-menu-backdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
 
     <div class="header-controls">
       <button id="btn-voltar-landing" class="btn hide-on-desktop" title="Voltar ao início"
@@ -171,7 +174,20 @@
         </div>
 
         <!-- Abas de Filtro de Fichas -->
+        <div class="landing-tabs-mobile-bar card-glass">
+          <span class="landing-tabs-current-label" id="landing-tabs-current-label">Todos</span>
+          <button type="button" id="btn-toggle-landing-tabs" class="btn btn-sm landing-tabs-toggle-btn"
+            aria-expanded="false" aria-controls="landing-tabs">
+            ☰ Trocar aba
+          </button>
+        </div>
+        <div id="landing-tabs-backdrop" class="landing-tabs-backdrop" aria-hidden="true"></div>
+
         <div class="landing-tabs" id="landing-tabs">
+          <div class="landing-tabs-drawer-header">
+            <span>Categorias</span>
+            <button type="button" id="btn-close-landing-tabs" class="btn-close-modal" aria-label="Fechar">&times;</button>
+          </div>
           <button class="landing-tab active" data-tab="all">
             Todos
           </button>
@@ -572,7 +588,15 @@
         </div>
       </div>
 
-      <div id="table-main-area">
+      <!-- Abas mobile da Mesa de Jogo (ocultas no desktop) -->
+      <nav id="table-mobile-tabs" class="table-mobile-tabs" aria-label="Seções da Mesa">
+        <button type="button" class="table-mobile-tab active" data-panel="map">Mapa</button>
+        <button type="button" class="table-mobile-tab" data-panel="players">Fichas</button>
+        <button type="button" class="table-mobile-tab" data-panel="rolls">Rolagens</button>
+        <button type="button" class="table-mobile-tab" data-panel="chat">Chat</button>
+      </nav>
+
+      <div id="table-main-area" data-mobile-tab="map">
 
         <!-- Coluna esquerda: Jogadores -->
         <div id="table-player-panel">
@@ -737,6 +761,7 @@
 
       <div class="wizard-header">
         <h2>Criação de Infectado(a)</h2>
+        <div class="wizard-step-label-mobile" id="wiz-step-label-mobile">Passo 1 de 9</div>
         <div class="wizard-progress">
           <span class="step-indicator active" data-step="1">1</span>
           <span class="step-indicator" data-step="2">2</span>
@@ -952,7 +977,20 @@
             <!-- COLUNA DIREITA: TABS -->
             <div class="sheet-redesign-right">
               <div class="sheet-redesign-tabs-container">
-                <div class="sheet-redesign-tabs-nav card-glass">
+                <div class="sheet-tabs-mobile-bar card-glass">
+                  <span class="sheet-tabs-current-label" id="sheet-tabs-current-label">Perfil</span>
+                  <button type="button" id="btn-toggle-sheet-tabs" class="btn btn-sm sheet-tabs-toggle-btn"
+                    aria-expanded="false" aria-controls="sheet-tabs-nav">
+                    ☰ Trocar aba
+                  </button>
+                </div>
+                <div id="sheet-tabs-backdrop" class="sheet-tabs-backdrop" aria-hidden="true"></div>
+
+                <div id="sheet-tabs-nav" class="sheet-redesign-tabs-nav card-glass">
+                  <div class="sheet-tabs-drawer-header">
+                    <span>Abas da Ficha</span>
+                    <button type="button" id="btn-close-sheet-tabs" class="btn-close-modal" aria-label="Fechar">&times;</button>
+                  </div>
                   <button class="sheet-tab-btn active" data-tab="tab-perfil">
                     Perfil
                   </button>
@@ -963,7 +1001,7 @@
                     Assimilações
                   </button>
                   <button class="sheet-tab-btn" data-tab="tab-inventario">
-                    nventário
+                    Inventário
                   </button>
                   <button class="sheet-tab-btn" data-tab="tab-anotacoes">
                     Anotações

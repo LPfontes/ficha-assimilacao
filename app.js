@@ -149,18 +149,27 @@ function setupEventListeners() {
 
   // Mobile Menu Toggling
   if (el.btnMobileMenu && el.headerControls) {
+    const mobileBackdrop = document.getElementById("mobile-menu-backdrop");
+    const setMobileMenuOpen = (open) => {
+      el.btnMobileMenu.classList.toggle("active", open);
+      el.headerControls.classList.toggle("active", open);
+      if (mobileBackdrop) mobileBackdrop.classList.toggle("active", open);
+    };
+
     el.btnMobileMenu.addEventListener("click", (e) => {
       e.stopPropagation();
-      el.btnMobileMenu.classList.toggle("active");
-      el.headerControls.classList.toggle("active");
+      setMobileMenuOpen(!el.headerControls.classList.contains("active"));
     });
+
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener("click", () => setMobileMenuOpen(false));
+    }
 
     // Close sidebar when clicking outside of it
     document.addEventListener("click", (e) => {
       if (el.headerControls.classList.contains("active")) {
         if (!el.headerControls.contains(e.target) && !el.btnMobileMenu.contains(e.target)) {
-          el.btnMobileMenu.classList.remove("active");
-          el.headerControls.classList.remove("active");
+          setMobileMenuOpen(false);
         }
       }
     });
@@ -168,12 +177,9 @@ function setupEventListeners() {
     // Close sidebar when a control inside it is clicked (e.g. character selector or button)
     el.headerControls.addEventListener("click", (e) => {
       if (e.target.closest("button") || (e.target.closest("select") && e.type === "change")) {
-        el.btnMobileMenu.classList.remove("active");
-        el.headerControls.classList.remove("active");
+        setMobileMenuOpen(false);
       }
     });
-
-
   }
 
   // Voltar button in mobile sidebar
@@ -704,6 +710,26 @@ function setupEventListeners() {
   // Navegação de Abas da Ficha
   const tabButtons = document.querySelectorAll(".sheet-tab-btn");
   const tabPanels = document.querySelectorAll(".sheet-tab-panel");
+  const sheetTabsNav = document.getElementById("sheet-tabs-nav");
+  const sheetTabsBackdrop = document.getElementById("sheet-tabs-backdrop");
+  const btnToggleSheetTabs = document.getElementById("btn-toggle-sheet-tabs");
+  const btnCloseSheetTabs = document.getElementById("btn-close-sheet-tabs");
+  const sheetTabsCurrentLabel = document.getElementById("sheet-tabs-current-label");
+
+  const setSheetTabsOpen = (open) => {
+    if (sheetTabsNav) sheetTabsNav.classList.toggle("open", open);
+    if (sheetTabsBackdrop) sheetTabsBackdrop.classList.toggle("open", open);
+    if (btnToggleSheetTabs) btnToggleSheetTabs.setAttribute("aria-expanded", String(open));
+  };
+
+  btnToggleSheetTabs?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = sheetTabsNav?.classList.contains("open");
+    setSheetTabsOpen(!isOpen);
+  });
+  btnCloseSheetTabs?.addEventListener("click", () => setSheetTabsOpen(false));
+  sheetTabsBackdrop?.addEventListener("click", () => setSheetTabsOpen(false));
+
   tabButtons.forEach(btn => {
     btn.addEventListener("click", () => {
       const targetTab = btn.getAttribute("data-tab");
@@ -718,6 +744,11 @@ function setupEventListeners() {
           panel.classList.remove("active");
         }
       });
+
+      if (sheetTabsCurrentLabel) {
+        sheetTabsCurrentLabel.textContent = btn.textContent.trim();
+      }
+      setSheetTabsOpen(false);
     });
   });
 
