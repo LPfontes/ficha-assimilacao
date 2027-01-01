@@ -1,5 +1,5 @@
 import { el, state, loadCharacter, saveCurrentCharacter, getCustomTraits } from "./state.js";
-import { CARACTERISTICAS } from "./characteristics.js";
+import { CARACTERISTICAS, checkTraitPrerequisites } from "./characteristics.js";
 import { ICONS } from "../icons.js";
 import { logger } from "./logger.js";
 
@@ -491,43 +491,9 @@ export function renderWizardTraits() {
 }
 
 export function checkWizardTraitPrerequisites(reqs) {
-  if (!reqs) return true;
-  if (reqs.criacao && state.wizardData.step !== 8) return false;
-  
-  for (const [key, value] of Object.entries(reqs)) {
-    if (key === "criacao") continue;
-    if (key === "or") {
-      const options = reqs.or;
-      const targetVal = reqs.val || 1;
-      let ok = false;
-      options.forEach(opt => {
-        const val = state.wizardData.conhecimentos[opt] !== undefined ? state.wizardData.conhecimentos[opt] : (state.wizardData.praticas[opt] || 0);
-        if (val >= targetVal) ok = true;
-      });
-      if (!ok) return false;
-      continue;
-    }
-    if (key === "val") continue;
-
-    if (key === "Assimilação" || key === "assimilacao" || key === "assNivel") {
-      const ass = state.wizardData.assNivel !== undefined ? state.wizardData.assNivel : 1;
-      if (ass < value) return false;
-      continue;
-    }
-    if (key === "Determinação" || key === "determinacao" || key === "detNivel") {
-      const det = state.wizardData.detNivel !== undefined ? state.wizardData.detNivel : 1;
-      if (det < value) return false;
-      continue;
-    }
-    
-    if (state.wizardData.instintos[key] !== undefined) {
-      if (state.wizardData.instintos[key] < value) return false;
-    } else {
-      const val = state.wizardData.conhecimentos[key] !== undefined ? state.wizardData.conhecimentos[key] : (state.wizardData.praticas[key] || 0);
-      if (val < value) return false;
-    }
-  }
-  return true;
+  return checkTraitPrerequisites(state.wizardData, reqs, {
+    isCreation: state.wizardData.step === 8
+  });
 }
 
 export function renderWizardSkillUpgrades() {

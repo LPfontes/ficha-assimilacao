@@ -398,3 +398,68 @@ export const CARACTERISTICAS = [
   }
 ];
 
+function normalizeTraitKey(str) {
+  if (!str) return "";
+  return String(str)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function findStatInMap(map, key) {
+  if (!map || typeof map !== "object") return undefined;
+  if (map[key] !== undefined) return Number(map[key]);
+  const normalizedKey = normalizeTraitKey(key);
+  for (const [k, v] of Object.entries(map)) {
+    if (normalizeTraitKey(k) === normalizedKey) {
+      return Number(v);
+    }
+  }
+  return undefined;
+}
+
+function getTraitStatValue(source, key) {
+  if (!source) return 0;
+  const normalizedKey = normalizeTraitKey(key);
+
+  if (normalizedKey === "assimilacao" || normalizedKey === "assnivel") {
+    return Number(source.assNivel !== undefined ? source.assNivel : 1);
+  }
+  if (normalizedKey === "determinacao" || normalizedKey === "detnivel") {
+    return Number(source.detNivel !== undefined ? source.detNivel : 1);
+  }
+
+  const instintoVal = findStatInMap(source.instintos, key);
+  if (instintoVal !== undefined) return instintoVal;
+
+  const conhecimentoVal = findStatInMap(source.conhecimentos, key);
+  if (conhecimentoVal !== undefined) return conhecimentoVal;
+
+  const praticaVal = findStatInMap(source.praticas, key);
+  if (praticaVal !== undefined) return praticaVal;
+
+  return 0;
+}
+
+export function checkTraitPrerequisites(source, reqs, { isCreation = false } = {}) {
+  if (!reqs) return true;
+  if (reqs.criacao && !isCreation) return false;
+
+  for (const [key, value] of Object.entries(reqs)) {
+    if (key === "criacao" || key === "val") continue;
+
+    if (key === "or") {
+      const options = Array.isArray(value) ? value : [];
+      const targetVal = Number(reqs.val !== undefined ? reqs.val : 1);
+      const ok = options.some(opt => getTraitStatValue(source, opt) >= targetVal);
+      if (!ok) return false;
+      continue;
+    }
+
+    const currentVal = getTraitStatValue(source, key);
+    if (currentVal < Number(value)) return false;
+  }
+  return true;
+}
+

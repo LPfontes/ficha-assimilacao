@@ -71,7 +71,7 @@ import { el, state, saveCurrentCharacter, loadCharacter, getCustomTraits, saveCu
 import { worldState, saveItemToDb } from "./world-state.js";
 import { getFirebaseConfig } from "./config.js";
 import { renderMutationsSheet, setActiveMutationSuit, renderCaboGuerraSheet, renderInventorySheet, renderAptitudesSheet, renderHomebrewSheet, renderSavedMacrosSheet } from "./sheet.js";
-import { CARACTERISTICAS } from "./characteristics.js";
+import { CARACTERISTICAS, checkTraitPrerequisites } from "./characteristics.js";
 import { ASSIMILACOES } from "./assimilations.js";
 import { ICONS } from "../icons.js";
 import { getDieSymbolsHtml, getDieFaceImgSrc } from "./chat.js";
@@ -285,43 +285,7 @@ export function openTraitsModal(selectedCostFilter = "todos", initialSearchQuery
 
 
 export function checkCharacterTraitPrerequisites(char, reqs) {
-  if (!reqs) return true;
-  for (const [key, value] of Object.entries(reqs)) {
-    if (key === "criacao") return false; // Bloqueia característica exclusiva de criação na ficha
-    if (key === "or") {
-      const options = reqs.or;
-      const targetVal = reqs.val || 1;
-      let ok = false;
-      options.forEach(opt => {
-        const val = char.conhecimentos[opt] !== undefined ? char.conhecimentos[opt] : (char.praticas[opt] || 0);
-        if (val >= targetVal) ok = true;
-      });
-      if (!ok) return false;
-      continue;
-    }
-    if (key === "val") continue;
-
-    if (key === "Assimilação" || key === "assimilacao" || key === "assNivel") {
-      const ass = char.assNivel !== undefined ? char.assNivel : 1;
-      if (ass < value) return false;
-      continue;
-    }
-    if (key === "Determinação" || key === "determinacao" || key === "detNivel") {
-      const det = char.detNivel !== undefined ? char.detNivel : 1;
-      if (det < value) return false;
-      continue;
-    }
-
-    if (char.instintos && char.instintos[key] !== undefined) {
-      if (char.instintos[key] < value) return false;
-    } else {
-      const val = (char.conhecimentos && char.conhecimentos[key] !== undefined)
-        ? char.conhecimentos[key]
-        : ((char.praticas && char.praticas[key]) || 0);
-      if (val < value) return false;
-    }
-  }
-  return true;
+  return checkTraitPrerequisites(char, reqs, { isCreation: false });
 }
 
 // ==========================================
